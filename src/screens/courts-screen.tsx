@@ -1,4 +1,4 @@
-import { View, useWindowDimensions } from 'react-native';
+import { Platform, View, useWindowDimensions } from 'react-native';
 
 import { ActionButton } from '@/components/sportmate/action-button';
 import { AppText } from '@/components/sportmate/app-text';
@@ -9,7 +9,7 @@ import { ScreenShell } from '@/components/sportmate/screen-shell';
 import { SectionHeading } from '@/components/sportmate/section-heading';
 import { SportBadge } from '@/components/sportmate/sport-badge';
 import { SurfaceCard } from '@/components/sportmate/surface-card';
-import { useSportmateTheme } from '@/constants/sportmate-theme';
+import { CourtGradients, useSportmateTheme } from '@/constants/sportmate-theme';
 import { featuredCourts, players, tournaments } from '@/data/mock-data';
 
 export function CourtsScreen() {
@@ -103,7 +103,7 @@ export function CourtsScreen() {
           />
           <View style={{ gap: 10 }}>
             {featuredCourts.map((court, i) => (
-              <CourtCard key={court.id} court={court} featured={i === 0} />
+              <CourtCard key={court.id} court={court} featured={i === 0} index={i} />
             ))}
           </View>
         </SurfaceCard>
@@ -192,37 +192,50 @@ export function CourtsScreen() {
 function CourtCard({
   court,
   featured,
+  index,
 }: {
   court: (typeof featuredCourts)[number];
   featured: boolean;
+  index: number;
 }) {
   const theme = useSportmateTheme();
+  const grad = CourtGradients[index % CourtGradients.length]!;
+  const bannerStyle = Platform.select({
+    web: { backgroundImage: grad.web },
+    default: { backgroundColor: grad.solid },
+  }) as object;
+
   return (
     <View
       style={{
         borderRadius: 14,
         borderWidth: 1,
         borderColor: featured ? theme.accent : theme.border,
-        backgroundColor: featured ? theme.accentSurface : theme.surfaceRaised,
-        padding: 16,
-        gap: 10,
+        overflow: 'hidden',
+        boxShadow: featured ? `0 4px 20px ${theme.accentSurface}` : theme.shadow,
       }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <AppText variant="title">{court.name}</AppText>
-            {featured && <Pill label="Hot now" tone="solid" />}
-          </View>
+      {/* Photo banner */}
+      <View style={[{ height: 80, justifyContent: 'space-between', padding: 12, flexDirection: 'row', alignItems: 'flex-start' }, bannerStyle]}>
+        {featured && <Pill label="Hot now" tone="solid" />}
+        <View style={{ marginLeft: 'auto' as any }}>
+          <AppText variant="bodyStrong" style={{ color: '#FFFFFF' }}>{court.price}</AppText>
+        </View>
+      </View>
+      {/* Details */}
+      <View style={{ padding: 14, gap: 8, backgroundColor: theme.surface }}>
+        <View style={{ gap: 2 }}>
+          <AppText variant="title">{court.name}</AppText>
           <AppText variant="caption" tone="muted">{court.area}</AppText>
         </View>
-        <AppText variant="bodyStrong" tone="accent">{court.price}</AppText>
+        <AppText variant="caption" tone="muted">{court.vibe}</AppText>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: theme.online }} />
+            <AppText variant="caption" tone="muted">{court.openSlots}</AppText>
+          </View>
+          <ActionButton label="Book now" tone={featured ? 'primary' : 'secondary'} compact />
+        </View>
       </View>
-      <AppText variant="caption" tone="muted">{court.vibe}</AppText>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: theme.online }} />
-        <AppText variant="caption" tone="muted">{court.openSlots}</AppText>
-      </View>
-      <ActionButton label="Book now" tone={featured ? 'primary' : 'secondary'} compact />
     </View>
   );
 }

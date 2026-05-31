@@ -1,4 +1,3 @@
-import { Platform } from 'react-native';
 import {
   Tabs,
   TabList,
@@ -8,17 +7,23 @@ import {
   type TabTriggerSlotProps,
 } from 'expo-router/ui';
 import { Pressable, View, useWindowDimensions } from 'react-native';
-import { SymbolView } from 'expo-symbols';
 
+import {
+  HomeIcon,
+  PlayersIcon,
+  CourtsIcon,
+  GroupsIcon,
+  ProfileIcon,
+} from '@/components/sportmate/tab-icons';
 import { FloatingTabBarHeight, useSportmateTheme } from '@/constants/sportmate-theme';
 import { AppText } from '@/components/sportmate/app-text';
 
 const tabs = [
-  { name: 'home', href: '/', label: 'Home', symbol: 'house.fill' },
-  { name: 'radar', href: '/explore', label: 'Players', symbol: 'person.2.fill' },
-  { name: 'courts', href: '/courts', label: 'Courts', symbol: 'sportscourt.fill' },
-  { name: 'circle', href: '/community', label: 'Groups', symbol: 'bubble.left.and.bubble.right.fill' },
-  { name: 'profile', href: '/profile', label: 'Me', symbol: 'person.circle.fill' },
+  { name: 'home', href: '/', label: 'Home', Icon: HomeIcon },
+  { name: 'radar', href: '/explore', label: 'Players', Icon: PlayersIcon },
+  { name: 'courts', href: '/courts', label: 'Courts', Icon: CourtsIcon },
+  { name: 'circle', href: '/community', label: 'Groups', Icon: GroupsIcon },
+  { name: 'profile', href: '/profile', label: 'Me', Icon: ProfileIcon },
 ] as const;
 
 export function AppTabsShell() {
@@ -29,7 +34,7 @@ export function AppTabsShell() {
         <FloatingTabList>
           {tabs.map((tab) => (
             <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
-              <TabButton symbol={tab.symbol}>{tab.label}</TabButton>
+              <TabButton Icon={tab.Icon}>{tab.label}</TabButton>
             </TabTrigger>
           ))}
         </FloatingTabList>
@@ -62,14 +67,14 @@ function FloatingTabList(props: TabListProps) {
           maxWidth,
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 4,
-          borderRadius: 22,
+          gap: 2,
+          borderRadius: 24,
           borderCurve: 'continuous',
-          paddingHorizontal: 8,
+          paddingHorizontal: 6,
           backgroundColor: theme.tabBar,
           borderWidth: 1,
           borderColor: theme.border,
-          boxShadow: theme.shadowStrong,
+          boxShadow: '0 8px 32px rgba(0,0,0,0.28), 0 2px 8px rgba(0,0,0,0.20)',
         }}>
         {props.children}
       </View>
@@ -80,52 +85,37 @@ function FloatingTabList(props: TabListProps) {
 function TabButton({
   children,
   isFocused,
-  symbol,
+  Icon,
   ...props
-}: TabTriggerSlotProps & { symbol: string }) {
+}: TabTriggerSlotProps & { Icon: React.ComponentType<{ color: string; size?: number }> }) {
   const theme = useSportmateTheme();
+  const iconColor = isFocused ? theme.accent : theme.faint;
 
   return (
     <Pressable
       {...props}
       style={({ pressed }) => ({
         flex: 1,
-        opacity: pressed ? 0.75 : 1,
+        opacity: pressed ? 0.72 : 1,
       })}>
       <View
         style={{
           flex: 1,
-          borderRadius: 14,
+          borderRadius: 18,
           borderCurve: 'continuous',
-          paddingVertical: 9,
+          paddingVertical: 10,
           alignItems: 'center',
           justifyContent: 'center',
           gap: 4,
           backgroundColor: isFocused ? theme.accentSurface : 'transparent',
         }}>
-        {Platform.OS === 'ios' || Platform.OS === 'macos' ? (
-          <SymbolView
-            name={symbol as any}
-            style={{ width: 22, height: 22 }}
-            tintColor={isFocused ? theme.accent : theme.faint}
-            type="monochrome"
-          />
-        ) : (
-          <View
-            style={{
-              width: 22,
-              height: 4,
-              borderRadius: 2,
-              backgroundColor: isFocused ? theme.accent : 'transparent',
-            }}
-          />
-        )}
+        <Icon color={iconColor} size={22} />
         <AppText
           variant="label"
           style={{
-            color: isFocused ? theme.accent : theme.faint,
+            color: iconColor,
             fontSize: 10,
-            letterSpacing: 0.4,
+            letterSpacing: 0.3,
           }}>
           {children}
         </AppText>
