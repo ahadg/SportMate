@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { ScrollView, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
 import {
   FloatingTabBarHeight,
@@ -25,35 +25,59 @@ export function ScreenShell({ children }: { children: ReactNode }) {
           paddingHorizontal: px,
           paddingTop: 12,
           paddingBottom: FloatingTabBarHeight + 32,
-          gap: SportmateSpacing.lg,
+          gap: SportmateSpacing.xl,
           alignItems: 'center',
         }}>
-        <View style={{ width: '100%', maxWidth: SportmateMaxWidth, gap: SportmateSpacing.lg }}>
-          {/* App header */}
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingVertical: 4,
-            }}>
-            <View style={{ gap: 1 }}>
-              <AppText
-                variant="eyebrow"
-                tone="accent"
-                style={{ letterSpacing: 1.5 }}>
-                SportMate
-              </AppText>
-              <AppText variant="title" tone="ink">
-                Dubai Marina
-              </AppText>
+        <View style={{ width: '100%', maxWidth: SportmateMaxWidth, gap: SportmateSpacing.xl }}>
+
+          {/* ── App header ── */}
+          <View style={{
+            flexDirection: 'row', alignItems: 'center',
+            justifyContent: 'space-between', paddingVertical: 6,
+          }}>
+            {/* Brand wordmark */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View style={{
+                width: 34, height: 34, borderRadius: 10,
+                backgroundColor: theme.accent,
+                alignItems: 'center', justifyContent: 'center',
+              }}>
+                <AppText style={{ fontSize: 16, lineHeight: 20 }}>🎾</AppText>
+              </View>
+              <View style={{ gap: 0 }}>
+                <AppText style={{
+                  fontSize: 17, fontWeight: '900', color: theme.ink,
+                  letterSpacing: -0.4, lineHeight: 20,
+                }}>
+                  SportMate
+                </AppText>
+                <AppText style={{ fontSize: 11, color: theme.muted, fontWeight: '600', letterSpacing: 0.3 }}>
+                  📍 Dubai Marina
+                </AppText>
+              </View>
             </View>
 
-            <AvatarBadge
-              initials={currentUser.initials}
-              size={40}
-              showOnline
-            />
+            {/* Right side: notification + avatar */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+                <View style={{
+                  width: 38, height: 38, borderRadius: 12,
+                  backgroundColor: theme.surfaceRaised,
+                  borderWidth: 1, borderColor: theme.border,
+                  alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <AppText style={{ fontSize: 16 }}>🔔</AppText>
+                  {/* Red dot */}
+                  <View style={{
+                    position: 'absolute', top: 6, right: 6,
+                    width: 8, height: 8, borderRadius: 4,
+                    backgroundColor: theme.urgent,
+                    borderWidth: 1.5, borderColor: theme.canvas,
+                  }} />
+                </View>
+              </Pressable>
+              <AvatarBadge initials={currentUser.initials} size={38} showOnline />
+            </View>
           </View>
 
           {children}

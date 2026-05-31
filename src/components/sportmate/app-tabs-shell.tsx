@@ -89,7 +89,7 @@ function TabButton({
   ...props
 }: TabTriggerSlotProps & { Icon: React.ComponentType<{ color: string; size?: number }> }) {
   const theme = useSportmateTheme();
-  const iconColor = isFocused ? theme.accent : theme.faint;
+  const iconColor = isFocused ? theme.accentOnDark : theme.faint;
 
   return (
     <Pressable
@@ -107,7 +107,7 @@ function TabButton({
           alignItems: 'center',
           justifyContent: 'center',
           gap: 4,
-          backgroundColor: isFocused ? theme.accentSurface : 'transparent',
+          backgroundColor: isFocused ? theme.accent : 'transparent',
         }}>
         <Icon color={iconColor} size={22} />
         <AppText
@@ -115,6 +115,7 @@ function TabButton({
           style={{
             color: iconColor,
             fontSize: 10,
+            fontWeight: isFocused ? '800' : '600',
             letterSpacing: 0.3,
           }}>
           {children}

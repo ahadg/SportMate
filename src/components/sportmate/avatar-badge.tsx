@@ -53,7 +53,7 @@ export function AvatarBadge({
             borderRadius: dotSize / 2,
             backgroundColor: theme.online,
             borderWidth: 2,
-            borderColor: heroMode ? theme.heroSolid : theme.surface,
+            borderColor: heroMode ? '#080A12' : theme.surface,
           }}
         />
       )}
