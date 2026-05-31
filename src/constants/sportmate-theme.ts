@@ -20,69 +20,85 @@ export const SportmateFonts = {
   mono: Fonts.mono,
 } as const;
 
-// Vivid sport-specific colors — inspired by top padel/tennis app design systems
+// ─── Sport identity colours ───────────────────────────────────────────────────
+// Hot magenta-pink / electric cyan / vivid amber — vivid against deep indigo
 export const SportColors = {
-  Padel:  { pill: '#FF3D71', bg: 'rgba(255,61,113,0.15)',  text: '#FF3D71' },
-  Pickle: { pill: '#00CFFF', bg: 'rgba(0,207,255,0.15)',   text: '#00CFFF' },
-  Tennis: { pill: '#FFB600', bg: 'rgba(255,182,0,0.15)',   text: '#FFB600' },
+  Padel:  { pill: '#FF4D8C', bg: 'rgba(255,77,140,0.16)',  text: '#FF4D8C' },
+  Pickle: { pill: '#00E5FF', bg: 'rgba(0,229,255,0.15)',   text: '#00E5FF' },
+  Tennis: { pill: '#FFB800', bg: 'rgba(255,184,0,0.15)',   text: '#FFB800' },
 } as const;
 
-// Rich dark gradients for court / venue cards
+// ─── Court card gradients (vivid, each distinct) ──────────────────────────────
 export const CourtGradients = [
-  { web: 'linear-gradient(140deg, #2D0764 0%, #080A12 100%)', solid: '#2D0764' },
-  { web: 'linear-gradient(140deg, #003A6B 0%, #080A12 100%)', solid: '#003A6B' },
-  { web: 'linear-gradient(140deg, #1A3D00 0%, #080A12 100%)', solid: '#1A3D00' },
+  { web: 'linear-gradient(140deg, #6D28D9 0%, #312E81 65%, #0C0A1E 100%)', solid: '#6D28D9' }, // violet
+  { web: 'linear-gradient(140deg, #1D4ED8 0%, #1E3A5F 65%, #0C0A1E 100%)', solid: '#1D4ED8' }, // sapphire
+  { web: 'linear-gradient(140deg, #065F46 0%, #064E3B 65%, #0C0A1E 100%)', solid: '#065F46' }, // emerald
 ] as const;
 
-// Hero booking card gradient — rich purple-to-midnight (same depth as Playtomic hero)
+// ─── Hero booking card gradient — aurora purple→blue ─────────────────────────
 export const HeroGradient = {
-  web: 'linear-gradient(140deg, #2D0A5A 0%, #0A1040 55%, #080A12 100%)',
-  solid: '#2D0A5A',
+  web:   'linear-gradient(135deg, #5B21B6 0%, #1D4ED8 50%, #0C0A1E 100%)',
+  solid: '#3B0F7C',
 } as const;
 
-// The single "electric court" dark theme used for both light+dark preference
-// (app is intentionally always dark — like a premium Dubai sports club at night)
-const ElectricCourt = {
-  canvas:         '#080A12',   // near-black, slight blue
-  surface:        '#0F1220',   // dark navy card surface
-  surfaceRaised:  '#161B2D',   // slightly lighter card
-  surfaceSunken:  '#060810',   // pressed / input background
-  border:         'rgba(255,255,255,0.07)',
-  borderStrong:   'rgba(255,255,255,0.14)',
-  ink:            '#ECEEFF',   // near-white with blue tint
-  muted:          '#7B82A0',
-  faint:          '#3A4060',
+// ─── Quick-action tile gradients ─────────────────────────────────────────────
+export const ActionTileGradients = {
+  court:  { web: 'linear-gradient(135deg, #FF4D8C 0%, #CC1F5C 100%)', solid: '#FF4D8C', text: '#FFFFFF' },
+  match:  { web: 'linear-gradient(135deg, #00E5FF 0%, #007ACC 100%)', solid: '#00CFFF', text: '#0C0A1E' },
+  coach:  { web: 'linear-gradient(135deg, #C8FF57 0%, #86CC14 100%)', solid: '#C8FF57', text: '#0C0A1E' },
+  gear:   { web: 'linear-gradient(135deg, #FFBB00 0%, #FF7A2F 100%)', solid: '#FFBB00', text: '#0C0A1E' },
+} as const;
 
-  // Primary: electric lime — THE 2025 sports-app accent (Playtomic, Courtly, etc.)
-  accent:         '#C9FF47',
-  accentStrong:   '#A3D400',
-  accentSurface:  'rgba(201,255,71,0.10)',
-  accentOnDark:   '#080A12',   // text colour to use ON lime backgrounds
+// ─── "Dubai Night Court" — always-dark single theme ──────────────────────────
+// Deep midnight indigo replaces near-black. Has warmth, depth, and soul.
+// Inspired by: Linear, Arc Browser, premium Dubai venue interiors, Hinge.
+const MidnightCourt = {
+  canvas:        '#0C0A1E',   // deep indigo — NOT black; has purple warmth
+  surface:       '#13112B',   // card surface — clearly visible above canvas
+  surfaceRaised: '#1D1A3F',   // elevated cards — strong layering
+  surfaceSunken: '#09071A',   // inputs / pressed states
 
-  // States
-  urgent:         '#FF4060',
-  urgentSurface:  'rgba(255,64,96,0.12)',
-  warm:           '#FF7A2F',
-  warmSurface:    'rgba(255,122,47,0.12)',
-  gold:           '#FFB600',
-  goldSurface:    'rgba(255,182,0,0.12)',
-  online:         '#2EE88B',
-  cyan:           '#00CFFF',
-  cyanSurface:    'rgba(0,207,255,0.10)',
+  border:        'rgba(139,90,255,0.12)',   // subtle purple-tinted border
+  borderStrong:  'rgba(139,90,255,0.24)',
 
-  tabBar:         'rgba(8,10,18,0.97)',
-  shadow:         '0 2px 16px rgba(0,0,0,0.70)',
-  shadowStrong:   '0 8px 40px rgba(0,0,0,0.80)',
-  glow:           '0 0 24px rgba(201,255,71,0.15)',
+  ink:    '#F0EDFF',   // near-white with faint lavender tint — never harsh
+  muted:  '#8878C0',   // desaturated purple-gray
+  faint:  '#3E3670',   // very muted for placeholders
+
+  // ── Primary accent: electric lime — glows beautifully on indigo ───────────
+  accent:        '#C8FF57',
+  accentStrong:  '#A8E000',
+  accentSurface: 'rgba(200,255,87,0.12)',
+  accentOnDark:  '#0C0A1E',   // text colour on lime backgrounds
+
+  // ── Status colours ────────────────────────────────────────────────────────
+  urgent:        '#FF4060',
+  urgentSurface: 'rgba(255,64,96,0.14)',
+  warm:          '#FF7A2F',
+  warmSurface:   'rgba(255,122,47,0.14)',
+  gold:          '#FFBB00',
+  goldSurface:   'rgba(255,187,0,0.14)',
+  online:        '#39FF85',   // vivid neon green
+  cyan:          '#00E5FF',
+  cyanSurface:   'rgba(0,229,255,0.12)',
+
+  // ── Tab bar ───────────────────────────────────────────────────────────────
+  tabBar: 'rgba(12,10,30,0.95)',
+
+  // ── Shadows + glows ───────────────────────────────────────────────────────
+  shadow:       '0 2px 16px rgba(0,0,0,0.55)',
+  shadowStrong: '0 8px 48px rgba(0,0,0,0.70)',
+  glow:         '0 0 32px rgba(200,255,87,0.18)',
+  glowStrong:   '0 0 48px rgba(200,255,87,0.28)',
 } as const;
 
 export const SportmateTheme = {
-  light: ElectricCourt,
-  dark:  ElectricCourt,
+  light: MidnightCourt,
+  dark:  MidnightCourt,
 } as const;
 
-export type SportmatePalette = typeof ElectricCourt;
+export type SportmatePalette = typeof MidnightCourt;
 
 export function useSportmateTheme(): SportmatePalette {
-  return ElectricCourt;
+  return MidnightCourt;
 }

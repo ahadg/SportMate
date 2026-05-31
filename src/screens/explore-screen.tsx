@@ -8,22 +8,21 @@ import { RadarMap, type RadarMarker } from '@/components/sportmate/radar-map';
 import { Reveal } from '@/components/sportmate/reveal';
 import { ScreenShell } from '@/components/sportmate/screen-shell';
 import { SportBadge } from '@/components/sportmate/sport-badge';
-import { SportColors, useSportmateTheme } from '@/constants/sportmate-theme';
+import { CourtGradients, SportColors, useSportmateTheme } from '@/constants/sportmate-theme';
+
+const isWeb = typeof (globalThis as any).document !== 'undefined';
 import { players, radiusChoices, sportLabels } from '@/data/mock-data';
 
-// Sport-specific gradient tops for profile cards
+// Sport-specific gradient tops for profile cards (deeper/richer tones)
 const SPORT_BANNER: Record<string, { web: string; solid: string }> = {
-  Padel:  { web: 'linear-gradient(140deg, #4A0A1E 0%, #0F1220 100%)', solid: '#4A0A1E' },
-  Pickle: { web: 'linear-gradient(140deg, #00254A 0%, #0F1220 100%)', solid: '#00254A' },
-  Tennis: { web: 'linear-gradient(140deg, #3D2A00 0%, #0F1220 100%)', solid: '#3D2A00' },
+  Padel:  { web: 'linear-gradient(140deg, #5C0A2A 0%, #13112B 100%)', solid: '#5C0A2A' },
+  Pickle: { web: 'linear-gradient(140deg, #003A5C 0%, #13112B 100%)', solid: '#003A5C' },
+  Tennis: { web: 'linear-gradient(140deg, #4A3000 0%, #13112B 100%)', solid: '#4A3000' },
 };
 
 const bannerStyle = (sport: string): object => {
   const g = SPORT_BANNER[sport] ?? SPORT_BANNER['Padel']!;
-  if (typeof (globalThis as any).document !== 'undefined') {
-    return { backgroundImage: g.web };
-  }
-  return { backgroundColor: g.solid };
+  return isWeb ? { backgroundImage: g.web } : { backgroundColor: g.solid };
 };
 
 export function ExploreScreen() {

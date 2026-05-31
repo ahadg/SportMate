@@ -1,70 +1,92 @@
 import { Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
-import { ActionButton } from '@/components/sportmate/action-button';
 import { AvatarBadge } from '@/components/sportmate/avatar-badge';
 import { AppText } from '@/components/sportmate/app-text';
 import { Pill } from '@/components/sportmate/pill';
 import { Reveal } from '@/components/sportmate/reveal';
 import { ScreenShell } from '@/components/sportmate/screen-shell';
 import { SportBadge } from '@/components/sportmate/sport-badge';
-import { CourtGradients, HeroGradient, SportColors, useSportmateTheme } from '@/constants/sportmate-theme';
+import {
+  ActionTileGradients,
+  CourtGradients,
+  HeroGradient,
+  SportColors,
+  useSportmateTheme,
+} from '@/constants/sportmate-theme';
 import { coaches, featuredCourts, players, tournaments } from '@/data/mock-data';
 
-const gradientStyle = (i: number): object =>
-  Platform.select({
-    web: { backgroundImage: CourtGradients[i % CourtGradients.length]!.web },
-    default: { backgroundColor: CourtGradients[i % CourtGradients.length]!.solid },
-  }) as object;
+// ─── helpers ──────────────────────────────────────────────────────────────────
+const isWeb = typeof (globalThis as any).document !== 'undefined';
 
 const heroStyle: object = Platform.select({
-  web: { backgroundImage: HeroGradient.web },
+  web:     { backgroundImage: HeroGradient.web },
   default: { backgroundColor: HeroGradient.solid },
 }) as object;
 
-// Fully-filled bold action tiles — inspired by Playtomic's action grid
+const courtGrad = (i: number): object =>
+  Platform.select({
+    web:     { backgroundImage: CourtGradients[i % CourtGradients.length]!.web },
+    default: { backgroundColor: CourtGradients[i % CourtGradients.length]!.solid },
+  }) as object;
+
+const tileGrad = (key: keyof typeof ActionTileGradients): object =>
+  Platform.select({
+    web:     { backgroundImage: ActionTileGradients[key].web },
+    default: { backgroundColor: ActionTileGradients[key].solid },
+  }) as object;
+
 const QUICK_ACTIONS = [
-  { icon: '🎾', label: 'Book Court',  sub: '4 open tonight',    bg: '#FF3D71', textColor: '#FFFFFF' },
-  { icon: '🏓', label: 'Join Match',  sub: '8 games live',      bg: '#00CFFF', textColor: '#080A12' },
-  { icon: '🏆', label: 'Get Coach',   sub: 'Today 6:15 PM',     bg: '#C9FF47', textColor: '#080A12' },
-  { icon: '🛍️', label: 'Gear Market', sub: '12 items near you', bg: '#FFB600', textColor: '#080A12' },
+  { key: 'court' as const, icon: '🎾', label: 'Book Court',  sub: '4 open tonight' },
+  { key: 'match' as const, icon: '🏓', label: 'Join Match',  sub: '8 games live'   },
+  { key: 'coach' as const, icon: '🏆', label: 'Get Coach',   sub: 'Today 6:15 PM'  },
+  { key: 'gear'  as const, icon: '🛍️', label: 'Gear Market', sub: '12 near you'    },
 ] as const;
 
+// ─── screen ───────────────────────────────────────────────────────────────────
 export function HomeScreen() {
   const theme = useSportmateTheme();
   const { width } = useWindowDimensions();
-  const edgePad = width >= 1024 ? 32 : width >= 768 ? 24 : 16;
+  const pad = width >= 1024 ? 32 : width >= 768 ? 24 : 16;
 
   return (
     <ScreenShell>
 
-      {/* ── Active Now — stories ── */}
-      <Reveal delay={20}>
+      {/* ── Active Now — sport-coloured story rings ── */}
+      <Reveal delay={15}>
         <View style={{ gap: 14 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <AppText style={{ fontSize: 20, fontWeight: '800', color: theme.ink, letterSpacing: -0.3 }}>
-              Active Now
-            </AppText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <AppText style={{ fontSize: 20, fontWeight: '900', color: theme.ink, letterSpacing: -0.5 }}>
+                Active Now
+              </AppText>
+              <View style={{
+                width: 8, height: 8, borderRadius: 4,
+                backgroundColor: theme.online,
+                ...(isWeb ? { boxShadow: `0 0 8px ${theme.online}` } : {}),
+              }} />
+            </View>
             <Pressable>
-              <AppText style={{ fontSize: 13, color: theme.accent, fontWeight: '700' }}>See all →</AppText>
+              <AppText style={{ fontSize: 13, color: theme.accent, fontWeight: '800' }}>See all →</AppText>
             </Pressable>
           </View>
 
-          <View style={{ marginHorizontal: -edgePad }}>
+          <View style={{ marginHorizontal: -pad }}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: edgePad, gap: 16 }}>
+              contentContainerStyle={{ paddingHorizontal: pad, gap: 18 }}>
               {players.map((p) => {
                 const isOnline = p.arrivalStatus.includes('now') ||
                   p.arrivalStatus.includes('Reached') || p.arrivalStatus.includes('Warm-up');
                 const sportColor = SportColors[p.sport]?.pill ?? theme.accent;
                 return (
                   <Pressable key={p.id}
-                    style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1, alignItems: 'center', gap: 7, width: 62 })}>
+                    style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1, alignItems: 'center', gap: 7, width: 64 })}>
                     <View style={{
-                      borderRadius: 34, padding: 3,
+                      borderRadius: 36, padding: 2.5,
                       borderWidth: 2.5,
-                      borderColor: isOnline ? sportColor : 'rgba(255,255,255,0.12)',
+                      borderColor: isOnline ? sportColor : 'rgba(255,255,255,0.08)',
+                      ...(isWeb && isOnline ? { boxShadow: `0 0 12px ${sportColor}70` } : {}),
                     }}>
-                      <AvatarBadge initials={p.initials} size={48} />
+                      <AvatarBadge initials={p.initials} size={50} />
                     </View>
                     <AppText style={{ fontSize: 11, fontWeight: '600', color: theme.muted, textAlign: 'center' }}
                       numberOfLines={1}>
@@ -78,50 +100,66 @@ export function HomeScreen() {
         </View>
       </Reveal>
 
-      {/* ── Tonight's booking hero ── */}
-      <Reveal delay={45}>
-        <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.94 : 1 })}>
-          <View style={[{ borderRadius: 24, borderCurve: 'continuous', overflow: 'hidden' }, heroStyle]}>
-            {/* glow orb */}
+      {/* ── Tonight's booking — aurora hero ── */}
+      <Reveal delay={40}>
+        <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.95 : 1 })}>
+          <View style={[{
+            borderRadius: 26, borderCurve: 'continuous', overflow: 'hidden',
+            ...(isWeb ? { boxShadow: '0 12px 48px rgba(91,33,182,0.45)' } : {}),
+          }, heroStyle]}>
+            {/* Aurora orbs */}
             <View style={{
-              position: 'absolute', top: -80, right: -80,
-              width: 240, height: 240, borderRadius: 120,
-              backgroundColor: theme.accent, opacity: 0.06,
+              position: 'absolute', top: -70, right: -70,
+              width: 220, height: 220, borderRadius: 110,
+              backgroundColor: theme.accent, opacity: 0.07,
             }} />
             <View style={{
-              position: 'absolute', bottom: -40, left: -40,
-              width: 160, height: 160, borderRadius: 80,
-              backgroundColor: '#FF3D71', opacity: 0.07,
+              position: 'absolute', top: -30, right: 60,
+              width: 140, height: 140, borderRadius: 70,
+              backgroundColor: '#00E5FF', opacity: 0.06,
+            }} />
+            <View style={{
+              position: 'absolute', bottom: -50, left: -40,
+              width: 180, height: 180, borderRadius: 90,
+              backgroundColor: '#FF4D8C', opacity: 0.08,
             }} />
 
-            <View style={{ padding: 24, gap: 18 }}>
-              {/* top row */}
+            <View style={{ padding: 24, gap: 20 }}>
+              {/* Top row */}
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <View style={{ gap: 6 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-                    <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: theme.online }} />
-                    <AppText style={{ fontSize: 11, fontWeight: '700', color: theme.online, letterSpacing: 1.4 }}>
+                    <View style={{
+                      width: 8, height: 8, borderRadius: 4, backgroundColor: theme.online,
+                      ...(isWeb ? { boxShadow: `0 0 8px ${theme.online}` } : {}),
+                    }} />
+                    <AppText style={{ fontSize: 11, fontWeight: '800', color: theme.online, letterSpacing: 1.5 }}>
                       TONIGHT · 7:30 PM
                     </AppText>
                   </View>
-                  <AppText style={{ fontSize: 32, fontWeight: '900', color: '#FFFFFF', lineHeight: 36, letterSpacing: -0.5 }}>
+                  <AppText style={{
+                    fontSize: 34, fontWeight: '900', color: '#FFFFFF',
+                    lineHeight: 38, letterSpacing: -0.8,
+                  }}>
                     Portside Padel
                   </AppText>
-                  <AppText style={{ fontSize: 13, color: 'rgba(255,255,255,0.45)' }}>
+                  <AppText style={{ fontSize: 13, color: 'rgba(255,255,255,0.42)' }}>
                     Court 3 · Dubai Marina
                   </AppText>
                 </View>
                 <View style={{
-                  backgroundColor: theme.urgent, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 6,
+                  backgroundColor: theme.urgent, borderRadius: 12,
+                  paddingHorizontal: 12, paddingVertical: 7,
+                  ...(isWeb ? { boxShadow: '0 4px 16px rgba(255,64,96,0.40)' } : {}),
                 }}>
-                  <AppText style={{ fontSize: 11, fontWeight: '800', color: '#FFFFFF', letterSpacing: 0.5 }}>
+                  <AppText style={{ fontSize: 11, fontWeight: '900', color: '#FFFFFF', letterSpacing: 0.5 }}>
                     NEED 1 MORE
                   </AppText>
                 </View>
               </View>
 
-              {/* players row */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              {/* Players */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
                 <View style={{ flexDirection: 'row' }}>
                   {players.slice(0, 3).map((p, i) => (
                     <View key={p.id} style={{ marginLeft: i > 0 ? -12 : 0, zIndex: 3 - i }}>
@@ -129,36 +167,38 @@ export function HomeScreen() {
                     </View>
                   ))}
                 </View>
-                <AppText style={{ fontSize: 13, color: 'rgba(255,255,255,0.50)', flex: 1 }}>
+                <AppText style={{ fontSize: 13, color: 'rgba(255,255,255,0.45)', flex: 1 }}>
                   3 of 4 confirmed
                 </AppText>
                 <View style={{
-                  backgroundColor: 'rgba(201,255,71,0.15)', borderRadius: 8,
-                  paddingHorizontal: 10, paddingVertical: 4,
+                  backgroundColor: 'rgba(200,255,87,0.15)',
+                  borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5,
+                  borderWidth: 1, borderColor: 'rgba(200,255,87,0.25)',
                 }}>
-                  <AppText style={{ color: theme.accent, fontWeight: '800', fontSize: 13 }}>
+                  <AppText style={{ color: theme.accent, fontWeight: '900', fontSize: 13 }}>
                     AED 55 / player
                   </AppText>
                 </View>
               </View>
 
-              {/* actions */}
+              {/* CTA row */}
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, flex: 1 })}>
                   <View style={{
-                    height: 46, borderRadius: 12, backgroundColor: theme.accent,
+                    height: 48, borderRadius: 14, backgroundColor: theme.accent,
                     alignItems: 'center', justifyContent: 'center',
+                    ...(isWeb ? { boxShadow: theme.glow } : {}),
                   }}>
-                    <AppText style={{ fontSize: 13, fontWeight: '800', color: theme.accentOnDark, letterSpacing: 0.3 }}>
+                    <AppText style={{ fontSize: 13, fontWeight: '900', color: theme.accentOnDark, letterSpacing: 0.5 }}>
                       VIEW BOOKING
                     </AppText>
                   </View>
                 </Pressable>
                 <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
                   <View style={{
-                    height: 46, borderRadius: 12, paddingHorizontal: 20,
+                    height: 48, paddingHorizontal: 22, borderRadius: 14,
                     backgroundColor: 'rgba(255,255,255,0.10)',
-                    borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)',
+                    borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)',
                     alignItems: 'center', justifyContent: 'center',
                   }}>
                     <AppText style={{ fontSize: 13, fontWeight: '700', color: '#FFFFFF', letterSpacing: 0.3 }}>
@@ -172,281 +212,287 @@ export function HomeScreen() {
         </Pressable>
       </Reveal>
 
-      {/* ── Quick actions — bold filled tiles ── */}
-      <Reveal delay={70}>
+      {/* ── Quick actions — diagonal gradient tiles ── */}
+      <Reveal delay={65}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          {QUICK_ACTIONS.map((a) => (
-            <Pressable key={a.label}
-              style={({ pressed }) => ({
-                opacity: pressed ? 0.82 : 1,
-                flex: 1, minWidth: width < 420 ? '44%' : 130,
-              })}>
-              <View style={{
-                borderRadius: 20, borderCurve: 'continuous',
-                padding: 18, gap: 12, minHeight: 115,
-                backgroundColor: a.bg, overflow: 'hidden',
-              }}>
-                <View style={{
-                  position: 'absolute', top: -16, right: -16,
-                  width: 72, height: 72, borderRadius: 36,
-                  backgroundColor: '#FFFFFF', opacity: 0.10,
-                }} />
-                <AppText style={{ fontSize: 32, lineHeight: 38 }}>{a.icon}</AppText>
-                <View style={{ gap: 2 }}>
-                  <AppText style={{ fontSize: 15, fontWeight: '800', color: a.textColor, letterSpacing: -0.2 }}>
-                    {a.label}
-                  </AppText>
-                  <AppText style={{ fontSize: 12, color: a.textColor, opacity: 0.70 }}>
-                    {a.sub}
-                  </AppText>
+          {QUICK_ACTIONS.map((a) => {
+            const g = ActionTileGradients[a.key];
+            return (
+              <Pressable key={a.key}
+                style={({ pressed }) => ({
+                  opacity: pressed ? 0.82 : 1,
+                  flex: 1, minWidth: width < 420 ? '45%' : 130,
+                })}>
+                <View style={[{
+                  borderRadius: 22, borderCurve: 'continuous',
+                  padding: 18, gap: 14, minHeight: 118, overflow: 'hidden',
+                }, tileGrad(a.key)]}>
+                  {/* Shine top-right */}
+                  <View style={{
+                    position: 'absolute', top: -24, right: -24,
+                    width: 80, height: 80, borderRadius: 40,
+                    backgroundColor: '#FFFFFF', opacity: 0.14,
+                  }} />
+                  <AppText style={{ fontSize: 32, lineHeight: 38 }}>{a.icon}</AppText>
+                  <View style={{ gap: 3 }}>
+                    <AppText style={{ fontSize: 15, fontWeight: '900', color: g.text, letterSpacing: -0.2 }}>
+                      {a.label}
+                    </AppText>
+                    <AppText style={{ fontSize: 12, color: g.text, opacity: 0.65, fontWeight: '600' }}>
+                      {a.sub}
+                    </AppText>
+                  </View>
                 </View>
-              </View>
-            </Pressable>
-          ))}
+              </Pressable>
+            );
+          })}
         </View>
       </Reveal>
 
-      {/* ── Courts Near You carousel ── */}
-      <Reveal delay={95}>
-        <View style={{ gap: 16 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <AppText style={{ fontSize: 20, fontWeight: '800', color: theme.ink, letterSpacing: -0.3 }}>
-              Courts Near You
-            </AppText>
-            <Pressable>
-              <AppText style={{ fontSize: 13, color: theme.accent, fontWeight: '700' }}>View all →</AppText>
-            </Pressable>
-          </View>
-          <View style={{ marginHorizontal: -edgePad }}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: edgePad, gap: 12 }}>
-              {featuredCourts.map((court, i) => (
-                <Pressable key={court.id} style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}>
-                  <View style={{
-                    width: 190, borderRadius: 20, borderCurve: 'continuous', overflow: 'hidden',
-                    borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface,
-                    boxShadow: theme.shadow,
-                  }}>
-                    <View style={[{ height: 120, justifyContent: 'space-between', padding: 12 }, gradientStyle(i)]}>
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                        {i === 0
-                          ? <View style={{ backgroundColor: theme.urgent, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 }}>
-                              <AppText style={{ color: '#FFF', fontWeight: '800', fontSize: 10, letterSpacing: 0.5 }}>HOT NOW</AppText>
-                            </View>
-                          : <View />}
-                        <View style={{ backgroundColor: 'rgba(0,0,0,0.40)', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 }}>
-                          <AppText style={{ color: '#FFF', fontWeight: '800', fontSize: 12 }}>{court.price}</AppText>
-                        </View>
-                      </View>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                        <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.online }} />
-                        <AppText style={{ color: 'rgba(255,255,255,0.75)', fontSize: 11, fontWeight: '600' }}>
-                          {court.openSlots}
-                        </AppText>
+      {/* ── Courts Near You ── */}
+      <Reveal delay={88}>
+        <SectionHeader title="Courts Near You" linkText="View all →" />
+        <View style={{ marginHorizontal: -pad, marginTop: 14 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: pad, gap: 12 }}>
+            {featuredCourts.map((court, i) => (
+              <Pressable key={court.id} style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}>
+                <View style={{
+                  width: 192, borderRadius: 22, overflow: 'hidden',
+                  borderWidth: i === 0 ? 1.5 : 1,
+                  borderColor: i === 0 ? theme.accent + '60' : theme.border,
+                  backgroundColor: theme.surface,
+                  ...(isWeb ? { boxShadow: i === 0 ? theme.glow : theme.shadow } : {}),
+                }}>
+                  <View style={[{ height: 120, justifyContent: 'space-between', padding: 12 }, courtGrad(i)]}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      {i === 0
+                        ? <View style={{
+                            backgroundColor: theme.urgent, borderRadius: 8,
+                            paddingHorizontal: 8, paddingVertical: 4,
+                          }}>
+                            <AppText style={{ color: '#FFF', fontWeight: '900', fontSize: 10, letterSpacing: 0.5 }}>HOT NOW</AppText>
+                          </View>
+                        : <View />}
+                      <View style={{
+                        backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 8,
+                        paddingHorizontal: 8, paddingVertical: 4,
+                      }}>
+                        <AppText style={{ color: '#FFF', fontWeight: '900', fontSize: 13 }}>{court.price}</AppText>
                       </View>
                     </View>
-                    <View style={{ padding: 12, gap: 6 }}>
-                      <AppText style={{ fontSize: 14, fontWeight: '800', color: theme.ink, letterSpacing: -0.2 }}>
-                        {court.name}
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.online }} />
+                      <AppText style={{ color: 'rgba(255,255,255,0.80)', fontSize: 11, fontWeight: '700' }}>
+                        {court.openSlots}
                       </AppText>
-                      <AppText style={{ fontSize: 12, color: theme.muted }}>{court.area}</AppText>
+                    </View>
+                  </View>
+                  <View style={{ padding: 14, gap: 7 }}>
+                    <AppText style={{ fontSize: 14, fontWeight: '900', color: theme.ink, letterSpacing: -0.3 }}>
+                      {court.name}
+                    </AppText>
+                    <AppText style={{ fontSize: 12, color: theme.muted }}>{court.area}</AppText>
+                    <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
+                      <View style={{
+                        height: 34, borderRadius: 10, backgroundColor: theme.accent,
+                        alignItems: 'center', justifyContent: 'center',
+                        ...(isWeb ? { boxShadow: theme.glow } : {}),
+                      }}>
+                        <AppText style={{ fontSize: 11, fontWeight: '900', color: theme.accentOnDark, letterSpacing: 0.6 }}>
+                          BOOK NOW
+                        </AppText>
+                      </View>
+                    </Pressable>
+                  </View>
+                </View>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      </Reveal>
+
+      {/* ── Open Matches ── */}
+      <Reveal delay={110}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <AppText style={{ fontSize: 20, fontWeight: '900', color: theme.ink, letterSpacing: -0.5 }}>
+            Open Matches
+          </AppText>
+          <View style={{
+            backgroundColor: theme.urgent, borderRadius: 20,
+            paddingHorizontal: 10, paddingVertical: 4,
+            ...(isWeb ? { boxShadow: '0 4px 16px rgba(255,64,96,0.35)' } : {}),
+          }}>
+            <AppText style={{ fontSize: 11, fontWeight: '900', color: '#FFF', letterSpacing: 0.6 }}>
+              ⚡ 8 LIVE
+            </AppText>
+          </View>
+        </View>
+
+        <View style={{ gap: 10, marginTop: 14 }}>
+          {players.slice(0, 3).map((player) => {
+            const sportColor = SportColors[player.sport]?.pill ?? theme.accent;
+            const isOnline = player.arrivalStatus.includes('now') ||
+              player.arrivalStatus.includes('Reached') || player.arrivalStatus.includes('Warm-up');
+            return (
+              <Pressable key={player.id} style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}>
+                <View style={{
+                  borderRadius: 18, overflow: 'hidden',
+                  borderWidth: 1, borderColor: theme.border,
+                  backgroundColor: theme.surface, flexDirection: 'row',
+                  ...(isWeb ? { boxShadow: theme.shadow } : {}),
+                }}>
+                  {/* Sport accent bar */}
+                  <View style={{
+                    width: 4,
+                    ...(isWeb
+                      ? { backgroundImage: `linear-gradient(to bottom, ${sportColor}, ${sportColor}88)` }
+                      : { backgroundColor: sportColor }),
+                  }} />
+                  <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
+                    <AvatarBadge initials={player.initials} size={48} showOnline={isOnline} />
+                    <View style={{ flex: 1, gap: 4 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                        <AppText style={{ fontSize: 15, fontWeight: '900', color: theme.ink }}>{player.name}</AppText>
+                        <SportBadge sport={player.sport} small />
+                      </View>
+                      <AppText style={{ fontSize: 12, color: theme.muted }}>
+                        {player.availability} · {player.zone}
+                      </AppText>
+                    </View>
+                    <View style={{ alignItems: 'flex-end', gap: 8 }}>
+                      <AppText style={{ color: theme.gold, fontWeight: '900', fontSize: 13 }}>
+                        ★ {player.rating}
+                      </AppText>
                       <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
                         <View style={{
-                          height: 34, borderRadius: 10, backgroundColor: theme.accent,
+                          height: 32, paddingHorizontal: 16, borderRadius: 10,
+                          backgroundColor: theme.accent,
                           alignItems: 'center', justifyContent: 'center',
+                          ...(isWeb ? { boxShadow: theme.glow } : {}),
                         }}>
-                          <AppText style={{ fontSize: 11, fontWeight: '800', color: theme.accentOnDark, letterSpacing: 0.5 }}>
-                            BOOK NOW
+                          <AppText style={{ fontSize: 11, fontWeight: '900', color: theme.accentOnDark, letterSpacing: 0.6 }}>
+                            JOIN
                           </AppText>
                         </View>
                       </Pressable>
                     </View>
                   </View>
-                </Pressable>
-              ))}
-            </ScrollView>
-          </View>
+                </View>
+              </Pressable>
+            );
+          })}
         </View>
-      </Reveal>
 
-      {/* ── Open Matches feed ── */}
-      <Reveal delay={120}>
-        <View style={{ gap: 16 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <AppText style={{ fontSize: 20, fontWeight: '800', color: theme.ink, letterSpacing: -0.3 }}>
-              Open Matches
+        <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1, marginTop: 4 })}>
+          <View style={{
+            height: 50, borderRadius: 16,
+            borderWidth: 1.5, borderColor: theme.accent + '60',
+            backgroundColor: theme.accentSurface,
+            alignItems: 'center', justifyContent: 'center',
+          }}>
+            <AppText style={{ fontSize: 13, fontWeight: '900', color: theme.accent, letterSpacing: 0.4 }}>
+              SEE ALL 8 MATCHES →
             </AppText>
-            <View style={{
-              backgroundColor: theme.urgent, borderRadius: 20,
-              paddingHorizontal: 10, paddingVertical: 4,
-            }}>
-              <AppText style={{ fontSize: 11, fontWeight: '800', color: '#FFF', letterSpacing: 0.5 }}>
-                8 LIVE
-              </AppText>
-            </View>
           </View>
-
-          <View style={{ gap: 10 }}>
-            {players.slice(0, 3).map((player) => {
-              const sportColor = SportColors[player.sport]?.pill ?? theme.accent;
-              const isOnline = player.arrivalStatus.includes('now') ||
-                player.arrivalStatus.includes('Reached') || player.arrivalStatus.includes('Warm-up');
-              return (
-                <Pressable key={player.id} style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}>
-                  <View style={{
-                    borderRadius: 16, overflow: 'hidden',
-                    borderWidth: 1, borderColor: theme.border,
-                    backgroundColor: theme.surface, flexDirection: 'row',
-                    boxShadow: theme.shadow,
-                  }}>
-                    <View style={{ width: 4, backgroundColor: sportColor }} />
-                    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
-                      <AvatarBadge initials={player.initials} size={46} showOnline={isOnline} />
-                      <View style={{ flex: 1, gap: 3 }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                          <AppText style={{ fontSize: 15, fontWeight: '800', color: theme.ink }}>{player.name}</AppText>
-                          <SportBadge sport={player.sport} small />
-                        </View>
-                        <AppText style={{ fontSize: 12, color: theme.muted }}>
-                          {player.availability} · {player.zone}
-                        </AppText>
-                      </View>
-                      <View style={{ alignItems: 'flex-end', gap: 8 }}>
-                        <AppText style={{ color: theme.gold, fontWeight: '800', fontSize: 13 }}>
-                          ★ {player.rating}
-                        </AppText>
-                        <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
-                          <View style={{
-                            height: 32, paddingHorizontal: 14, borderRadius: 8,
-                            backgroundColor: theme.accent, alignItems: 'center', justifyContent: 'center',
-                          }}>
-                            <AppText style={{ fontSize: 11, fontWeight: '800', color: theme.accentOnDark, letterSpacing: 0.5 }}>
-                              JOIN
-                            </AppText>
-                          </View>
-                        </Pressable>
-                      </View>
-                    </View>
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
-          <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
-            <View style={{
-              height: 48, borderRadius: 14,
-              borderWidth: 1.5, borderColor: theme.accent,
-              alignItems: 'center', justifyContent: 'center',
-            }}>
-              <AppText style={{ fontSize: 13, fontWeight: '800', color: theme.accent, letterSpacing: 0.3 }}>
-                SEE ALL 8 MATCHES →
-              </AppText>
-            </View>
-          </Pressable>
-        </View>
+        </Pressable>
       </Reveal>
 
       {/* ── Tournaments carousel ── */}
-      <Reveal delay={145}>
-        <View style={{ gap: 16 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <AppText style={{ fontSize: 20, fontWeight: '800', color: theme.ink, letterSpacing: -0.3 }}>
-              Tournaments
-            </AppText>
-            <Pressable>
-              <AppText style={{ fontSize: 13, color: theme.accent, fontWeight: '700' }}>View all →</AppText>
-            </Pressable>
-          </View>
-          <View style={{ marginHorizontal: -edgePad }}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: edgePad, gap: 12 }}>
-              {tournaments.map((event, i) => (
-                <Pressable key={event.id} style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}>
-                  <View style={[{ width: 250, borderRadius: 22, overflow: 'hidden' }, gradientStyle(i + 1)]}>
-                    <View style={{
-                      position: 'absolute', top: -40, right: -40,
-                      width: 140, height: 140, borderRadius: 70,
-                      backgroundColor: i === 0 ? '#FF3D71' : '#00CFFF', opacity: 0.12,
-                    }} />
-                    <View style={{ padding: 22, gap: 14 }}>
-                      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-                        <SportBadge sport={event.sport as 'Padel' | 'Tennis'} small />
-                        <View style={{
-                          backgroundColor: theme.gold, borderRadius: 8,
-                          paddingHorizontal: 8, paddingVertical: 3,
-                        }}>
-                          <AppText style={{ color: '#080A12', fontWeight: '800', fontSize: 11 }}>{event.fee}</AppText>
-                        </View>
+      <Reveal delay={132}>
+        <SectionHeader title="Tournaments" linkText="View all →" />
+        <View style={{ marginHorizontal: -pad, marginTop: 14 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: pad, gap: 12 }}>
+            {tournaments.map((event, i) => (
+              <Pressable key={event.id} style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}>
+                <View style={[{
+                  width: 255, borderRadius: 24, overflow: 'hidden',
+                  ...(isWeb ? { boxShadow: '0 8px 32px rgba(0,0,0,0.50)' } : {}),
+                }, courtGrad(i + 1)]}>
+                  <View style={{
+                    position: 'absolute', top: -50, right: -50,
+                    width: 160, height: 160, borderRadius: 80,
+                    backgroundColor: i === 0 ? '#FF4D8C' : '#00E5FF', opacity: 0.14,
+                  }} />
+                  <View style={{ padding: 22, gap: 16 }}>
+                    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                      <SportBadge sport={event.sport as 'Padel' | 'Tennis'} small />
+                      <View style={{
+                        backgroundColor: theme.gold, borderRadius: 8,
+                        paddingHorizontal: 8, paddingVertical: 3,
+                      }}>
+                        <AppText style={{ color: '#0C0A1E', fontWeight: '900', fontSize: 11 }}>{event.fee}</AppText>
                       </View>
-                      <View style={{ gap: 4 }}>
-                        <AppText style={{ fontSize: 18, fontWeight: '900', color: '#FFFFFF', lineHeight: 22, letterSpacing: -0.3 }}>
-                          {event.title}
-                        </AppText>
-                        <AppText style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>{event.host}</AppText>
-                        <AppText style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>{event.date}</AppText>
-                      </View>
-                      <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
-                        <View style={{
-                          height: 40, borderRadius: 10,
-                          backgroundColor: theme.accent,
-                          alignItems: 'center', justifyContent: 'center',
-                        }}>
-                          <AppText style={{ fontSize: 12, fontWeight: '800', color: theme.accentOnDark, letterSpacing: 0.5 }}>
-                            REGISTER & PAY
-                          </AppText>
-                        </View>
-                      </Pressable>
                     </View>
+                    <View style={{ gap: 5 }}>
+                      <AppText style={{
+                        fontSize: 20, fontWeight: '900', color: '#FFFFFF',
+                        lineHeight: 24, letterSpacing: -0.5,
+                      }}>
+                        {event.title}
+                      </AppText>
+                      <AppText style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>{event.host}</AppText>
+                      <AppText style={{ fontSize: 12, color: 'rgba(255,255,255,0.35)' }}>{event.date}</AppText>
+                    </View>
+                    <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+                      <View style={{
+                        height: 42, borderRadius: 12, backgroundColor: theme.accent,
+                        alignItems: 'center', justifyContent: 'center',
+                        ...(isWeb ? { boxShadow: theme.glow } : {}),
+                      }}>
+                        <AppText style={{ fontSize: 12, fontWeight: '900', color: theme.accentOnDark, letterSpacing: 0.6 }}>
+                          REGISTER & PAY
+                        </AppText>
+                      </View>
+                    </Pressable>
                   </View>
-                </Pressable>
-              ))}
-            </ScrollView>
-          </View>
+                </View>
+              </Pressable>
+            ))}
+          </ScrollView>
         </View>
       </Reveal>
 
       {/* ── Top Coaches carousel ── */}
-      <Reveal delay={170}>
-        <View style={{ gap: 16 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <AppText style={{ fontSize: 20, fontWeight: '800', color: theme.ink, letterSpacing: -0.3 }}>
-              Top Coaches
-            </AppText>
-            <Pressable>
-              <AppText style={{ fontSize: 13, color: theme.accent, fontWeight: '700' }}>View all →</AppText>
-            </Pressable>
-          </View>
-          <View style={{ marginHorizontal: -edgePad }}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: edgePad, gap: 12 }}>
-              {coaches.map((coach, i) => (
+      <Reveal delay={155}>
+        <SectionHeader title="Top Coaches" linkText="View all →" />
+        <View style={{ marginHorizontal: -pad, marginTop: 14 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: pad, gap: 12 }}>
+            {coaches.map((coach, i) => {
+              const bannerColor = i === 0 ? '#FF4D8C' : '#FFB800';
+              return (
                 <Pressable key={coach.id} style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}>
                   <View style={{
-                    width: 195, borderRadius: 20, overflow: 'hidden',
+                    width: 200, borderRadius: 22, overflow: 'hidden',
                     borderWidth: 1, borderColor: theme.border,
-                    backgroundColor: theme.surface, boxShadow: theme.shadow,
+                    backgroundColor: theme.surface,
+                    ...(isWeb ? { boxShadow: theme.shadow } : {}),
                   }}>
                     <View style={{
-                      height: 72, alignItems: 'center', justifyContent: 'center',
-                      backgroundColor: i === 0 ? 'rgba(255,61,113,0.18)' : 'rgba(255,182,0,0.18)',
+                      height: 76, alignItems: 'center', justifyContent: 'center',
+                      backgroundColor: bannerColor + '22',
+                      borderBottomWidth: 1, borderBottomColor: bannerColor + '20',
                     }}>
-                      <AvatarBadge initials={coach.initials} size={50} showOnline />
+                      <AvatarBadge initials={coach.initials} size={52} showOnline />
                     </View>
                     <View style={{ padding: 14, gap: 10 }}>
                       <View style={{ gap: 3 }}>
-                        <AppText style={{ fontSize: 14, fontWeight: '800', color: theme.ink }}>{coach.name}</AppText>
+                        <AppText style={{ fontSize: 14, fontWeight: '900', color: theme.ink }}>{coach.name}</AppText>
                         <AppText style={{ fontSize: 12, color: theme.muted, lineHeight: 17 }}>{coach.specialty}</AppText>
                       </View>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <AppText style={{ color: theme.accent, fontWeight: '800', fontSize: 13 }}>{coach.price}</AppText>
+                        <AppText style={{ color: theme.accent, fontWeight: '900', fontSize: 13 }}>{coach.price}</AppText>
                         <AppText style={{ fontSize: 11, color: theme.muted }}>{coach.nextSlot}</AppText>
                       </View>
                       <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
                         <View style={{
                           height: 36, borderRadius: 10, backgroundColor: theme.accent,
                           alignItems: 'center', justifyContent: 'center',
+                          ...(isWeb ? { boxShadow: theme.glow } : {}),
                         }}>
-                          <AppText style={{ fontSize: 11, fontWeight: '800', color: theme.accentOnDark, letterSpacing: 0.5 }}>
+                          <AppText style={{ fontSize: 11, fontWeight: '900', color: theme.accentOnDark, letterSpacing: 0.6 }}>
                             BOOK SESSION
                           </AppText>
                         </View>
@@ -454,12 +500,32 @@ export function HomeScreen() {
                     </View>
                   </View>
                 </Pressable>
-              ))}
-            </ScrollView>
-          </View>
+              );
+            })}
+          </ScrollView>
         </View>
       </Reveal>
 
     </ScreenShell>
+  );
+}
+
+// ─── Shared section header ────────────────────────────────────────────────────
+function SectionHeader({ title, linkText }: { title: string; linkText?: string }) {
+  const theme = useSportmateTheme();
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ width: 3, height: 20, borderRadius: 2, backgroundColor: theme.accent }} />
+        <AppText style={{ fontSize: 20, fontWeight: '900', color: theme.ink, letterSpacing: -0.5 }}>
+          {title}
+        </AppText>
+      </View>
+      {linkText && (
+        <Pressable>
+          <AppText style={{ fontSize: 13, color: theme.accent, fontWeight: '800' }}>{linkText}</AppText>
+        </Pressable>
+      )}
+    </View>
   );
 }

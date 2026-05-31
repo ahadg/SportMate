@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import { type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { SportmateSpacing, useSportmateTheme } from '@/constants/sportmate-theme';
+import { HeroGradient, SportmateSpacing, useSportmateTheme } from '@/constants/sportmate-theme';
 
 type SurfaceTone = 'default' | 'hero' | 'accent' | 'warm' | 'urgent' | 'sunken';
 
@@ -26,11 +26,11 @@ export function SurfaceCard({
     },
     hero: Platform.select({
       web: {
-        backgroundImage: theme.heroGradient,
+        backgroundImage: HeroGradient.web,
         borderColor: 'transparent',
       },
       default: {
-        backgroundColor: theme.heroSolid,
+        backgroundColor: HeroGradient.solid,
         borderColor: 'transparent',
       },
     }) as object,

@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
 import {
   FloatingTabBarHeight,
@@ -11,11 +11,20 @@ import { AppText } from '@/components/sportmate/app-text';
 import { AvatarBadge } from '@/components/sportmate/avatar-badge';
 import { currentUser } from '@/data/mock-data';
 
+function getGreeting(): string {
+  const h = new Date().getHours();
+  if (h < 5)  return 'Up late?';
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  if (h < 21) return 'Good evening';
+  return 'Night session?';
+}
+
 export function ScreenShell({ children }: { children: ReactNode }) {
   const theme = useSportmateTheme();
   const { width } = useWindowDimensions();
-
   const px = width >= 1024 ? 32 : width >= 768 ? 24 : 16;
+  const greeting = getGreeting();
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.canvas }}>
@@ -30,53 +39,54 @@ export function ScreenShell({ children }: { children: ReactNode }) {
         }}>
         <View style={{ width: '100%', maxWidth: SportmateMaxWidth, gap: SportmateSpacing.xl }}>
 
-          {/* ── App header ── */}
+          {/* ── Header ── */}
           <View style={{
             flexDirection: 'row', alignItems: 'center',
             justifyContent: 'space-between', paddingVertical: 6,
           }}>
-            {/* Brand wordmark */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={{
-                width: 34, height: 34, borderRadius: 10,
-                backgroundColor: theme.accent,
-                alignItems: 'center', justifyContent: 'center',
-              }}>
-                <AppText style={{ fontSize: 16, lineHeight: 20 }}>🎾</AppText>
-              </View>
-              <View style={{ gap: 0 }}>
+            {/* Personalised greeting */}
+            <View style={{ gap: 2 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <AppText style={{
-                  fontSize: 17, fontWeight: '900', color: theme.ink,
-                  letterSpacing: -0.4, lineHeight: 20,
+                  fontSize: 20, fontWeight: '900', color: theme.ink,
+                  letterSpacing: -0.5, lineHeight: 24,
                 }}>
-                  SportMate
+                  {greeting}, {currentUser.name.split(' ')[0]}
                 </AppText>
-                <AppText style={{ fontSize: 11, color: theme.muted, fontWeight: '600', letterSpacing: 0.3 }}>
-                  📍 Dubai Marina
+                <AppText style={{ fontSize: 18 }}>
+                  {greeting.startsWith('Good morning') ? '☀️'
+                  : greeting.startsWith('Good afternoon') ? '⛅'
+                  : greeting === 'Up late?' || greeting === 'Night session?' ? '🌙'
+                  : '🌆'}
+                </AppText>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.online }} />
+                <AppText style={{ fontSize: 12, color: theme.muted, fontWeight: '600' }}>
+                  📍 Dubai Marina · 4 courts open
                 </AppText>
               </View>
             </View>
 
-            {/* Right side: notification + avatar */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            {/* Right: bell + avatar */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
                 <View style={{
-                  width: 38, height: 38, borderRadius: 12,
+                  width: 40, height: 40, borderRadius: 13,
                   backgroundColor: theme.surfaceRaised,
                   borderWidth: 1, borderColor: theme.border,
                   alignItems: 'center', justifyContent: 'center',
                 }}>
-                  <AppText style={{ fontSize: 16 }}>🔔</AppText>
-                  {/* Red dot */}
+                  <AppText style={{ fontSize: 17 }}>🔔</AppText>
                   <View style={{
-                    position: 'absolute', top: 6, right: 6,
-                    width: 8, height: 8, borderRadius: 4,
+                    position: 'absolute', top: 5, right: 5,
+                    width: 9, height: 9, borderRadius: 5,
                     backgroundColor: theme.urgent,
                     borderWidth: 1.5, borderColor: theme.canvas,
                   }} />
                 </View>
               </Pressable>
-              <AvatarBadge initials={currentUser.initials} size={38} showOnline />
+              <AvatarBadge initials={currentUser.initials} size={40} showOnline />
             </View>
           </View>
 
