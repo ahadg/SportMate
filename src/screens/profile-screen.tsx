@@ -20,62 +20,55 @@ import {
 export function ProfileScreen() {
   const theme = useSportmateTheme();
   const { width } = useWindowDimensions();
-  const twoColumn = width >= 980;
+  const twoCol = width >= 900;
 
   return (
     <ScreenShell>
       {/* Profile hero */}
-      <Reveal delay={30}>
-        <SurfaceCard tone="contrast">
-          <View style={{ flexDirection: width >= 680 ? 'row' : 'column', gap: 20, alignItems: width >= 680 ? 'center' : 'flex-start' }}>
-            <AvatarBadge initials={currentUser.initials} size={80} tone="contrast" showOnline />
+      <Reveal delay={20}>
+        <SurfaceCard tone="hero">
+          <View style={{ flexDirection: width >= 620 ? 'row' : 'column', gap: 20, alignItems: width >= 620 ? 'flex-start' : 'stretch' }}>
+            <AvatarBadge initials={currentUser.initials} size={80} heroMode showOnline />
 
-            <View style={{ flex: 1, gap: 10 }}>
+            <View style={{ flex: 1, gap: 12 }}>
               <View style={{ gap: 4 }}>
-                <AppText variant="display" tone="inverse">
+                <AppText variant="display" tone="inverse" style={{ fontSize: 34, lineHeight: 38 }}>
                   {currentUser.name}
                 </AppText>
-                <AppText style={{ color: 'rgba(255,255,255,0.55)', fontSize: 14, fontWeight: '500' }}>
-                  {currentUser.homeZone} · {currentUser.primarySport}
+                <AppText style={{ color: 'rgba(255,255,255,0.55)', fontSize: 14 }}>
+                  {currentUser.homeZone}
                 </AppText>
               </View>
 
-              <AppText style={{ color: 'rgba(255,255,255,0.70)', fontSize: 14, lineHeight: 20 }}>
+              <AppText style={{ color: 'rgba(255,255,255,0.65)', fontSize: 14, lineHeight: 20 }}>
                 {currentUser.bio}
               </AppText>
 
               <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                <AppText
-                  variant="label"
-                  style={{ color: '#FBBF24', letterSpacing: 0.3, fontSize: 12 }}>
-                  ★ {currentUser.rating}
-                </AppText>
-                <Pill label={`${currentUser.reviews} reviews`} tone="contrast" />
-                <Pill label={currentUser.autoNotify} tone="contrast" />
-                <Pill label="Profile complete" tone="accent" />
-              </View>
-
-              <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                 <SportBadge sport="Padel" />
                 <SportBadge sport="Tennis" />
+                <AppText
+                  style={{ color: '#FBBF24', fontSize: 13, fontWeight: '600' }}>
+                  ★ {currentUser.rating}
+                </AppText>
+                <Pill label={`${currentUser.reviews} reviews`} tone="inverse" />
               </View>
             </View>
 
-            <View style={{ gap: 10 }}>
-              <ActionButton label="Edit profile" tone="inverse" compact />
-              <ActionButton label="Share" tone="inverse" compact />
+            <View style={{ flexDirection: 'row', gap: 8, alignSelf: width >= 620 ? 'flex-start' : 'stretch' }}>
+              <ActionButton label="Edit profile" tone="inverse" />
+              <ActionButton label="Share" tone="dark" />
             </View>
           </View>
         </SurfaceCard>
       </Reveal>
 
-      {/* Stats grid */}
-      <Reveal delay={60}>
+      {/* Stats */}
+      <Reveal delay={50}>
         <SurfaceCard tone="accent">
           <SectionHeading
             eyebrow="Stats tracker"
             title="Your performance over time"
-            subtitle="Win-loss history, streaks, and rivalries."
           />
           <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
             {performanceStats.map((stat) => (
@@ -83,85 +76,91 @@ export function ProfileScreen() {
                 key={stat.label}
                 style={{
                   flexGrow: 1,
-                  minWidth: 110,
-                  padding: 14,
-                  borderRadius: 14,
-                  backgroundColor: 'rgba(255,255,255,0.54)',
-                  borderWidth: 1,
-                  borderColor: 'rgba(255,255,255,0.70)',
-                  gap: 4,
+                  minWidth: 100,
+                  padding: 16,
+                  borderRadius: 12,
+                  backgroundColor: 'rgba(255,255,255,0.55)',
                   alignItems: 'center',
+                  gap: 4,
                 }}>
                 <AppText variant="metric">{stat.value}</AppText>
-                <AppText tone="muted" variant="caption">
-                  {stat.label}
-                </AppText>
+                <AppText variant="caption" tone="muted">{stat.label}</AppText>
               </View>
             ))}
           </View>
 
-          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
-            <StatBadge icon="🏆" label="Tournament player" />
-            <StatBadge icon="🔥" label="6-match streak" />
-            <StatBadge icon="⚔️" label="4 active rivals" />
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            {[
+              { icon: '#', label: 'Tournament player' },
+              { icon: '|', label: '6-match streak' },
+              { icon: '×', label: '4 active rivals' },
+            ].map(({ icon, label }) => (
+              <View
+                key={label}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 8,
+                  paddingHorizontal: 12,
+                  paddingVertical: 7,
+                  borderRadius: 999,
+                  backgroundColor: 'rgba(255,255,255,0.55)',
+                }}>
+                <View
+                  style={{
+                    width: 18,
+                    height: 18,
+                    borderRadius: 9,
+                    backgroundColor: theme.accent,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}>
+                  <AppText style={{ color: '#fff', fontSize: 10, fontWeight: '700' }}>{icon}</AppText>
+                </View>
+                <AppText variant="caption" style={{ fontWeight: '600', color: theme.accent }}>{label}</AppText>
+              </View>
+            ))}
           </View>
         </SurfaceCard>
       </Reveal>
 
-      {/* Availability + usual courts */}
-      <View style={{ flexDirection: twoColumn ? 'row' : 'column', gap: 16 }}>
-        <Reveal delay={90} style={{ flex: 1 }}>
+      {/* Availability + courts */}
+      <View style={{ flexDirection: twoCol ? 'row' : 'column', gap: 16 }}>
+        <Reveal delay={80} style={{ flex: 1 }}>
           <SurfaceCard>
-            <SectionHeading
-              eyebrow="Availability"
-              title="When you can play"
-              subtitle="Clear availability reduces dead-end chats."
-            />
-            <View style={{ gap: 8 }}>
-              {profileAvailability.map((slot) => (
+            <SectionHeading eyebrow="Availability" title="When you can play" />
+            <View style={{ gap: 1, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: theme.border }}>
+              {profileAvailability.map((slot, i) => (
                 <View
                   key={slot.day}
                   style={{
                     flexDirection: 'row',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    gap: 12,
-                    borderRadius: 12,
-                    backgroundColor: theme.canvas,
-                    borderWidth: 1,
-                    borderColor: theme.stroke,
                     paddingHorizontal: 14,
                     paddingVertical: 12,
+                    backgroundColor: theme.surface,
+                    borderBottomWidth: i < profileAvailability.length - 1 ? 1 : 0,
+                    borderBottomColor: theme.border,
                   }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     <View
-                      style={{
-                        width: 8,
-                        height: 8,
-                        borderRadius: 4,
-                        backgroundColor: theme.online,
-                      }}
+                      style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.online }}
                     />
                     <AppText variant="bodyStrong">{slot.day}</AppText>
                   </View>
-                  <AppText tone="muted" variant="caption">
-                    {slot.window}
-                  </AppText>
+                  <AppText variant="caption" tone="muted">{slot.window}</AppText>
                 </View>
               ))}
             </View>
-            <ActionButton label="Update availability" tone="ghost" compact />
+            <ActionButton label="Update schedule" tone="ghost" fullWidth />
           </SurfaceCard>
         </Reveal>
 
-        <Reveal delay={110} style={{ flex: 1 }}>
+        <Reveal delay={100} style={{ flex: 1 }}>
           <SurfaceCard tone="warm">
-            <SectionHeading
-              eyebrow="Usual courts"
-              title="Where you usually play"
-              subtitle="Helps with invite matching and logistics."
-            />
-            <View style={{ gap: 10 }}>
+            <SectionHeading eyebrow="Usual courts" title="Where you play" />
+            <View style={{ gap: 8 }}>
               {currentUser.usualCourts.map((court, i) => (
                 <View
                   key={court}
@@ -169,30 +168,24 @@ export function ProfileScreen() {
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: 12,
-                    padding: 14,
-                    borderRadius: 12,
-                    backgroundColor: 'rgba(255,255,255,0.52)',
-                    borderWidth: 1,
-                    borderColor: 'rgba(255,255,255,0.64)',
+                    padding: 12,
+                    borderRadius: 10,
+                    backgroundColor: 'rgba(255,255,255,0.50)',
                   }}>
                   <View
                     style={{
-                      width: 32,
-                      height: 32,
-                      borderRadius: 10,
-                      backgroundColor: theme.warmLight,
-                      borderWidth: 1,
-                      borderColor: 'rgba(0,0,0,0.06)',
+                      width: 28,
+                      height: 28,
+                      borderRadius: 8,
+                      backgroundColor: 'rgba(255,255,255,0.60)',
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}>
-                    <AppText style={{ fontSize: 16 }}>
-                      {i === 0 ? '⭐' : '📍'}
+                    <AppText tone="warm" style={{ fontSize: 13, fontWeight: '700' }}>
+                      {i + 1}
                     </AppText>
                   </View>
-                  <AppText variant="bodyStrong" style={{ flex: 1 }}>
-                    {court}
-                  </AppText>
+                  <AppText variant="bodyStrong" style={{ flex: 1 }}>{court}</AppText>
                 </View>
               ))}
             </View>
@@ -202,70 +195,43 @@ export function ProfileScreen() {
       </View>
 
       {/* Reviews */}
-      <Reveal delay={140}>
+      <Reveal delay={120}>
         <SurfaceCard>
           <SectionHeading
             eyebrow="Reviews"
-            title="How other players describe you"
-            subtitle="Short reputation cues that close the invite."
+            title="How others describe you"
             aside={<Pill label={`${currentUser.reviews} total`} tone="gold" />}
           />
-          <View style={{ gap: 12 }}>
+          <View style={{ gap: 10 }}>
             {reviewCards.map((review) => (
               <View
                 key={review.id}
                 style={{
                   padding: 16,
-                  borderRadius: 14,
-                  backgroundColor: theme.canvasRaised,
+                  borderRadius: 12,
                   borderWidth: 1,
-                  borderColor: theme.stroke,
+                  borderColor: theme.border,
+                  backgroundColor: theme.surfaceRaised,
                   gap: 10,
                 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                    <AvatarBadge
-                      initials={review.author.slice(0, 2).toUpperCase()}
-                      size={36}
-                      tone="neutral"
-                    />
+                    <AvatarBadge initials={review.author.slice(0, 2).toUpperCase()} size={34} />
                     <AppText variant="bodyStrong">{review.author}</AppText>
                   </View>
-                  <AppText variant="label" tone="gold" style={{ letterSpacing: 0.5 }}>
-                    ★ {review.rating}
+                  <AppText
+                    variant="caption"
+                    style={{ color: theme.gold, fontWeight: '600' }}>
+                    {'★'.repeat(Math.round(parseFloat(review.rating)))} {review.rating}
                   </AppText>
                 </View>
                 <AppText variant="caption" tone="muted">{review.body}</AppText>
               </View>
             ))}
           </View>
-          <ActionButton label="See all reviews" tone="secondary" />
+          <ActionButton label="See all reviews" tone="secondary" fullWidth />
         </SurfaceCard>
       </Reveal>
     </ScreenShell>
-  );
-}
-
-function StatBadge({ icon, label }: { icon: string; label: string }) {
-  const theme = useSportmateTheme();
-
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        paddingHorizontal: 12,
-        paddingVertical: 7,
-        borderRadius: 999,
-        backgroundColor: 'rgba(255,255,255,0.54)',
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.70)',
-      }}>
-      <AppText style={{ fontSize: 13 }}>{icon}</AppText>
-      <AppText variant="label" tone="accent" style={{ letterSpacing: 0.3 }}>
-        {label}
-      </AppText>
-    </View>
   );
 }

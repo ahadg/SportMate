@@ -13,7 +13,7 @@ type Variant =
   | 'label'
   | 'metric';
 
-type Tone = 'ink' | 'muted' | 'accent' | 'warm' | 'inverse' | 'success' | 'alert' | 'gold';
+type Tone = 'ink' | 'muted' | 'faint' | 'accent' | 'warm' | 'inverse' | 'urgent' | 'gold' | 'online';
 
 export type AppTextProps = TextProps & {
   tone?: Tone;
@@ -29,82 +29,83 @@ export function AppText({
 }: AppTextProps) {
   const theme = useSportmateTheme();
 
-  const colors = {
+  const colors: Record<Tone, string> = {
     ink: theme.ink,
     muted: theme.muted,
+    faint: theme.faint,
     accent: theme.accent,
     warm: theme.warm,
     inverse: '#FFFFFF',
-    success: theme.online,
-    alert: theme.urgent,
+    urgent: theme.urgent,
     gold: theme.gold,
-  } as const;
+    online: theme.online,
+  };
 
-  const variants = {
+  const variants: Record<Variant, object> = {
     eyebrow: {
       fontFamily: SportmateFonts.body,
       fontSize: 11,
-      lineHeight: 14,
-      fontWeight: '700' as const,
-      letterSpacing: 1.2,
+      lineHeight: 16,
+      fontWeight: '600' as const,
+      letterSpacing: 1.0,
       textTransform: 'uppercase' as const,
     },
     display: {
       fontFamily: SportmateFonts.display,
-      fontSize: 36,
-      lineHeight: 40,
+      fontSize: 42,
+      lineHeight: 46,
       fontWeight: '800' as const,
-      letterSpacing: -1.2,
+      letterSpacing: -1.5,
     },
     headline: {
       fontFamily: SportmateFonts.title,
-      fontSize: 22,
-      lineHeight: 26,
-      fontWeight: '800' as const,
+      fontSize: 26,
+      lineHeight: 30,
+      fontWeight: '700' as const,
       letterSpacing: -0.5,
     },
     title: {
       fontFamily: SportmateFonts.title,
-      fontSize: 17,
-      lineHeight: 22,
+      fontSize: 20,
+      lineHeight: 24,
       fontWeight: '700' as const,
       letterSpacing: -0.2,
     },
     body: {
       fontFamily: SportmateFonts.body,
-      fontSize: 15,
-      lineHeight: 22,
-      fontWeight: '500' as const,
+      fontSize: 16,
+      lineHeight: 24,
+      fontWeight: '400' as const,
     },
     bodyStrong: {
       fontFamily: SportmateFonts.body,
-      fontSize: 15,
-      lineHeight: 22,
-      fontWeight: '700' as const,
+      fontSize: 16,
+      lineHeight: 24,
+      fontWeight: '600' as const,
     },
     caption: {
       fontFamily: SportmateFonts.body,
       fontSize: 13,
       lineHeight: 18,
-      fontWeight: '500' as const,
+      fontWeight: '400' as const,
     },
     label: {
       fontFamily: SportmateFonts.body,
-      fontSize: 11,
-      lineHeight: 14,
-      fontWeight: '700' as const,
-      letterSpacing: 0.4,
+      fontSize: 12,
+      lineHeight: 16,
+      fontWeight: '600' as const,
+      letterSpacing: 0.5,
       textTransform: 'uppercase' as const,
     },
     metric: {
-      fontFamily: SportmateFonts.title,
-      fontSize: 28,
-      lineHeight: 32,
+      fontFamily: SportmateFonts.display,
+      fontSize: 36,
+      lineHeight: 40,
       fontWeight: '800' as const,
       fontVariant: ['tabular-nums'] as const,
-      letterSpacing: -0.8,
+      letterSpacing: -1.0,
     },
-  } satisfies Record<Variant, object>;
+  };
 
   return (
     <Text

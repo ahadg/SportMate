@@ -24,74 +24,66 @@ export function RadarMap({
 }) {
   const theme = useSportmateTheme();
 
-  const stateColors = {
-    new: theme.urgent,
-    moving: theme.warm,
-    arrived: theme.online,
-  } as const;
-
-  const stateLabel = {
-    new: 'New player',
-    moving: 'Travelling in',
-    arrived: 'Reached venue',
+  const stateConfig = {
+    new: { color: theme.urgent, label: 'New signup' },
+    moving: { color: theme.warm, label: 'Travelling in' },
+    arrived: { color: theme.online, label: 'On court' },
   } as const;
 
   return (
-    <SurfaceCard tone="default">
-      <View style={{ gap: 4 }}>
+    <SurfaceCard>
+      <View style={{ gap: 2 }}>
         <AppText variant="title">{title}</AppText>
-        <AppText tone="muted" variant="caption">
-          {subtitle}
-        </AppText>
+        <AppText variant="caption" tone="muted">{subtitle}</AppText>
       </View>
 
       <View
         style={{
           height: 280,
-          borderRadius: 16,
-          backgroundColor: theme.map,
+          borderRadius: 14,
+          backgroundColor: theme.surfaceSunken,
           overflow: 'hidden',
           borderWidth: 1,
-          borderColor: theme.stroke,
+          borderColor: theme.border,
         }}>
-        {[20, 40, 60, 80].map((line) => (
+        {/* Grid lines */}
+        {[20, 40, 60, 80].map((n) => (
           <View
-            key={`v-${line}`}
+            key={`v${n}`}
             style={{
               position: 'absolute',
-              left: `${line}%`,
+              left: `${n}%`,
               top: 0,
               bottom: 0,
               width: 1,
-              backgroundColor: theme.stroke,
-              opacity: 0.5,
+              backgroundColor: theme.border,
             }}
           />
         ))}
-        {[20, 40, 60, 80].map((line) => (
+        {[20, 40, 60, 80].map((n) => (
           <View
-            key={`h-${line}`}
+            key={`h${n}`}
             style={{
               position: 'absolute',
-              top: `${line}%`,
+              top: `${n}%`,
               left: 0,
               right: 0,
               height: 1,
-              backgroundColor: theme.stroke,
-              opacity: 0.5,
+              backgroundColor: theme.border,
             }}
           />
         ))}
 
+        {/* Radar rings */}
         <View
           style={{
             position: 'absolute',
             width: 210,
             height: 210,
-            borderRadius: 999,
+            borderRadius: 105,
             borderWidth: 1,
             borderColor: theme.accent,
-            opacity: 0.18,
+            opacity: 0.15,
             alignSelf: 'center',
             top: 35,
           }}
@@ -99,100 +91,92 @@ export function RadarMap({
         <View
           style={{
             position: 'absolute',
-            width: 136,
-            height: 136,
-            borderRadius: 999,
+            width: 130,
+            height: 130,
+            borderRadius: 65,
             borderWidth: 1,
             borderColor: theme.accent,
-            opacity: 0.26,
+            opacity: 0.25,
             alignSelf: 'center',
-            top: 72,
-          }}
-        />
-        <View
-          style={{
-            position: 'absolute',
-            width: 18,
-            height: 18,
-            borderRadius: 999,
-            backgroundColor: theme.accent,
-            alignSelf: 'center',
-            top: 131,
-          }}
-        />
-        <View
-          style={{
-            position: 'absolute',
-            width: 34,
-            height: 34,
-            borderRadius: 999,
-            backgroundColor: theme.accentLight,
-            borderWidth: 2,
-            borderColor: theme.accent,
-            alignSelf: 'center',
-            top: 123,
+            top: 75,
           }}
         />
 
-        {markers.map((marker) => (
+        {/* Center dot (you) */}
+        <View
+          style={{
+            position: 'absolute',
+            width: 16,
+            height: 16,
+            borderRadius: 8,
+            backgroundColor: theme.accent,
+            alignSelf: 'center',
+            top: 132,
+            borderWidth: 2,
+            borderColor: theme.surface,
+          }}
+        />
+
+        {/* Markers */}
+        {markers.map((m) => (
           <View
-            key={marker.id}
+            key={m.id}
             style={{
               position: 'absolute',
-              left: `${marker.x}%`,
-              top: `${marker.y}%`,
-              gap: 5,
+              left: `${m.x}%`,
+              top: `${m.y}%`,
+              gap: 4,
             }}>
             <View
               style={{
-                width: 13,
-                height: 13,
-                borderRadius: 999,
-                backgroundColor: stateColors[marker.state],
+                width: 11,
+                height: 11,
+                borderRadius: 6,
+                backgroundColor: stateConfig[m.state].color,
                 borderWidth: 2,
-                borderColor: theme.canvasRaised,
+                borderColor: theme.surface,
               }}
             />
             <View
               style={{
-                maxWidth: 130,
-                paddingHorizontal: 9,
-                paddingVertical: 7,
-                borderRadius: 12,
-                backgroundColor: theme.canvasRaised,
+                maxWidth: 126,
+                paddingHorizontal: 8,
+                paddingVertical: 6,
+                borderRadius: 10,
+                backgroundColor: theme.surface,
                 borderWidth: 1,
-                borderColor: theme.stroke,
-                gap: 2,
+                borderColor: theme.border,
+                gap: 1,
               }}>
-              <AppText variant="caption" style={{ fontWeight: '700' }}>
-                {marker.label}
+              <AppText variant="caption" style={{ fontWeight: '600', fontSize: 12 }}>
+                {m.label}
               </AppText>
-              <AppText tone="muted" variant="caption">
-                {marker.meta}
+              <AppText variant="caption" tone="muted" style={{ fontSize: 11 }}>
+                {m.meta}
               </AppText>
             </View>
           </View>
         ))}
       </View>
 
-      <View style={{ flexDirection: 'row', gap: 14, flexWrap: 'wrap' }}>
-        {(Object.entries(stateColors) as [keyof typeof stateColors, string][]).map(
-          ([state, color]) => (
-            <LegendSwatch key={state} color={color} label={stateLabel[state]} />
+      {/* Legend */}
+      <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap' }}>
+        {(Object.entries(stateConfig) as [keyof typeof stateConfig, typeof stateConfig[keyof typeof stateConfig]][]).map(
+          ([, cfg]) => (
+            <View key={cfg.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: 4,
+                  backgroundColor: cfg.color,
+                }}
+              />
+              <AppText variant="caption" tone="muted">{cfg.label}</AppText>
+            </View>
           )
         )}
       </View>
     </SurfaceCard>
-  );
-}
-
-function LegendSwatch({ color, label }: { color: string; label: string }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <View style={{ width: 9, height: 9, borderRadius: 999, backgroundColor: color }} />
-      <AppText tone="muted" variant="caption">
-        {label}
-      </AppText>
-    </View>
   );
 }

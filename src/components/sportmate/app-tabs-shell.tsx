@@ -7,23 +7,18 @@ import {
   type TabListProps,
   type TabTriggerSlotProps,
 } from 'expo-router/ui';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, View, useWindowDimensions } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 
 import { FloatingTabBarHeight, useSportmateTheme } from '@/constants/sportmate-theme';
 import { AppText } from '@/components/sportmate/app-text';
 
 const tabs = [
-  { name: 'home', href: '/', label: 'Home', symbol: 'house.fill', emoji: '⌂' },
-  { name: 'radar', href: '/explore', label: 'Players', symbol: 'person.2.fill', emoji: '◉' },
-  { name: 'courts', href: '/courts', label: 'Courts', symbol: 'sportscourt.fill', emoji: '⊞' },
-  {
-    name: 'circle',
-    href: '/community',
-    label: 'Groups',
-    symbol: 'bubble.left.and.bubble.right.fill',
-    emoji: '⌤',
-  },
-  { name: 'profile', href: '/profile', label: 'Me', symbol: 'person.circle.fill', emoji: '◌' },
+  { name: 'home', href: '/', label: 'Home', symbol: 'house.fill' },
+  { name: 'radar', href: '/explore', label: 'Players', symbol: 'person.2.fill' },
+  { name: 'courts', href: '/courts', label: 'Courts', symbol: 'sportscourt.fill' },
+  { name: 'circle', href: '/community', label: 'Groups', symbol: 'bubble.left.and.bubble.right.fill' },
+  { name: 'profile', href: '/profile', label: 'Me', symbol: 'person.circle.fill' },
 ] as const;
 
 export function AppTabsShell() {
@@ -34,7 +29,7 @@ export function AppTabsShell() {
         <FloatingTabList>
           {tabs.map((tab) => (
             <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
-              <TabButton emoji={tab.emoji}>{tab.label}</TabButton>
+              <TabButton symbol={tab.symbol}>{tab.label}</TabButton>
             </TabTrigger>
           ))}
         </FloatingTabList>
@@ -46,7 +41,7 @@ export function AppTabsShell() {
 function FloatingTabList(props: TabListProps) {
   const theme = useSportmateTheme();
   const { width } = useWindowDimensions();
-  const maxWidth = width > 820 ? 540 : width - 24;
+  const maxWidth = width > 820 ? 520 : width - 32;
 
   return (
     <View
@@ -57,7 +52,7 @@ function FloatingTabList(props: TabListProps) {
         right: 0,
         bottom: 20,
         alignItems: 'center',
-        paddingHorizontal: 12,
+        paddingHorizontal: 16,
         pointerEvents: 'box-none',
       }}>
       <View
@@ -66,16 +61,14 @@ function FloatingTabList(props: TabListProps) {
           width: '100%',
           maxWidth,
           flexDirection: 'row',
-          justifyContent: 'space-between',
           alignItems: 'center',
           gap: 4,
-          borderRadius: 24,
+          borderRadius: 22,
           borderCurve: 'continuous',
           paddingHorizontal: 8,
-          paddingVertical: 8,
           backgroundColor: theme.tabBar,
           borderWidth: 1,
-          borderColor: theme.stroke,
+          borderColor: theme.border,
           boxShadow: theme.shadowStrong,
         }}>
         {props.children}
@@ -87,9 +80,9 @@ function FloatingTabList(props: TabListProps) {
 function TabButton({
   children,
   isFocused,
-  emoji,
+  symbol,
   ...props
-}: TabTriggerSlotProps & { emoji: string }) {
+}: TabTriggerSlotProps & { symbol: string }) {
   const theme = useSportmateTheme();
 
   return (
@@ -97,42 +90,43 @@ function TabButton({
       {...props}
       style={({ pressed }) => ({
         flex: 1,
-        opacity: pressed ? 0.82 : 1,
+        opacity: pressed ? 0.75 : 1,
       })}>
       <View
         style={{
           flex: 1,
-          borderRadius: 16,
+          borderRadius: 14,
           borderCurve: 'continuous',
-          paddingHorizontal: 6,
-          paddingVertical: 8,
+          paddingVertical: 9,
           alignItems: 'center',
           justifyContent: 'center',
           gap: 4,
-          backgroundColor: isFocused ? theme.accentLight : 'transparent',
+          backgroundColor: isFocused ? theme.accentSurface : 'transparent',
         }}>
-        <View
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: 8,
-            backgroundColor: isFocused ? theme.accent : 'transparent',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-          <Text
+        {Platform.OS === 'ios' || Platform.OS === 'macos' ? (
+          <SymbolView
+            name={symbol as any}
+            style={{ width: 22, height: 22 }}
+            tintColor={isFocused ? theme.accent : theme.faint}
+            type="monochrome"
+          />
+        ) : (
+          <View
             style={{
-              fontSize: 14,
-              color: isFocused ? '#FFFFFF' : theme.muted,
-              fontWeight: '700',
-            }}>
-            {emoji}
-          </Text>
-        </View>
+              width: 22,
+              height: 4,
+              borderRadius: 2,
+              backgroundColor: isFocused ? theme.accent : 'transparent',
+            }}
+          />
+        )}
         <AppText
           variant="label"
-          tone={isFocused ? 'accent' : 'muted'}
-          style={{ fontSize: 9, letterSpacing: 0.4 }}>
+          style={{
+            color: isFocused ? theme.accent : theme.faint,
+            fontSize: 10,
+            letterSpacing: 0.4,
+          }}>
           {children}
         </AppText>
       </View>

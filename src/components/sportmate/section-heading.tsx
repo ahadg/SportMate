@@ -1,7 +1,6 @@
 import { type ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { useSportmateTheme } from '@/constants/sportmate-theme';
 import { AppText } from '@/components/sportmate/app-text';
 
 export function SectionHeading({
@@ -9,41 +8,41 @@ export function SectionHeading({
   title,
   subtitle,
   aside,
+  inverse,
 }: {
   eyebrow?: string;
   title: string;
   subtitle?: string;
   aside?: ReactNode;
+  inverse?: boolean;
 }) {
-  const theme = useSportmateTheme();
-
   return (
     <View
       style={{
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'flex-start',
-        gap: 12,
+        gap: 16,
       }}>
       <View style={{ flex: 1, gap: 4 }}>
         {eyebrow ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View
-              style={{
-                width: 3,
-                height: 12,
-                borderRadius: 2,
-                backgroundColor: theme.accent,
-              }}
-            />
-            <AppText variant="eyebrow" tone="accent">
-              {eyebrow}
-            </AppText>
-          </View>
+          <AppText
+            variant="eyebrow"
+            tone={inverse ? 'faint' : 'accent'}
+            style={inverse ? { color: 'rgba(255,255,255,0.50)' } : undefined}>
+            {eyebrow}
+          </AppText>
         ) : null}
-        <AppText variant="headline">{title}</AppText>
+        <AppText
+          variant="headline"
+          tone={inverse ? 'inverse' : 'ink'}>
+          {title}
+        </AppText>
         {subtitle ? (
-          <AppText tone="muted" variant="caption">
+          <AppText
+            tone={inverse ? 'muted' : 'muted'}
+            variant="caption"
+            style={inverse ? { color: 'rgba(255,255,255,0.55)' } : undefined}>
             {subtitle}
           </AppText>
         ) : null}

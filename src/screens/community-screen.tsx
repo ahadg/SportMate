@@ -14,277 +14,219 @@ import { coaches, gearListings, reviewCards, spaces } from '@/data/mock-data';
 export function CommunityScreen() {
   const theme = useSportmateTheme();
   const { width } = useWindowDimensions();
-  const twoColumn = width >= 980;
+  const twoCol = width >= 900;
 
   return (
     <ScreenShell>
-      {/* Header */}
-      <Reveal delay={30}>
-        <SurfaceCard tone="contrast">
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-            <View style={{ gap: 4, flex: 1 }}>
-              <AppText variant="headline" tone="inverse">
-                Your community layer
-              </AppText>
-              <AppText
-                variant="caption"
-                style={{ color: 'rgba(255,255,255,0.55)' }}>
-                Groups, chats, coaching, gear, and reviews — all in one place.
-              </AppText>
-            </View>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Pill label="5 active chats" tone="contrast" />
-              <Pill label="3 invites" tone="accent" />
-            </View>
-          </View>
+      {/* Hero */}
+      <Reveal delay={20}>
+        <SurfaceCard tone="hero">
+          <SectionHeading
+            eyebrow="Your community"
+            title="Groups, coaches, gear & reviews"
+            subtitle="Everything that keeps your game social and progressing."
+            inverse
+            aside={
+              <View style={{ gap: 6 }}>
+                <Pill label="5 active chats" tone="inverse" />
+                <Pill label="3 invites" tone="accent" />
+              </View>
+            }
+          />
         </SurfaceCard>
       </Reveal>
 
       {/* Spaces */}
-      <Reveal delay={60}>
+      <Reveal delay={50}>
         <SurfaceCard>
           <SectionHeading
-            eyebrow="Personal spaces"
+            eyebrow="Spaces"
             title="Group chats with match context"
-            subtitle="Pre-game planning, private invites, and neighborhood crews."
-            aside={<Pill label={`${spaces.length} groups`} tone="neutral" />}
+            aside={<Pill label={`${spaces.length} groups`} tone="default" />}
           />
-          <View style={{ gap: 10 }}>
-            {spaces.map((space) => (
-              <SpaceCard key={space.id} space={space} screenWidth={width} />
+          <View style={{ gap: 1, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: theme.border }}>
+            {spaces.map((space, i) => (
+              <View
+                key={space.id}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                  paddingHorizontal: 14,
+                  paddingVertical: 13,
+                  backgroundColor: theme.surface,
+                  borderBottomWidth: i < spaces.length - 1 ? 1 : 0,
+                  borderBottomColor: theme.border,
+                }}>
+                <View
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 12,
+                    backgroundColor: theme.accentSurface,
+                    borderWidth: 1,
+                    borderColor: theme.border,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}>
+                  <AppText
+                    variant="title"
+                    tone="accent"
+                    style={{ fontSize: 18, lineHeight: 22 }}>
+                    {space.name.charAt(0)}
+                  </AppText>
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <AppText variant="bodyStrong">{space.name}</AppText>
+                  <AppText variant="caption" tone="muted">
+                    {space.members} members · {space.activity}
+                  </AppText>
+                </View>
+                <ActionButton label="Open" tone="secondary" compact />
+              </View>
             ))}
-            <ActionButton label="Create a new group" tone="secondary" />
           </View>
+          <ActionButton label="Create a new space" tone="ghost" fullWidth />
         </SurfaceCard>
       </Reveal>
 
       {/* Coaching + Reviews */}
-      <View style={{ flexDirection: twoColumn ? 'row' : 'column', gap: 16 }}>
-        <Reveal delay={90} style={{ flex: 1 }}>
+      <View style={{ flexDirection: twoCol ? 'row' : 'column', gap: 16 }}>
+        <Reveal delay={80} style={{ flex: 1 }}>
           <SurfaceCard tone="accent">
-            <SectionHeading
-              eyebrow="Coaching hub"
-              title="Book a coach"
-              subtitle="Coaches list themselves and open bookable slots."
-            />
-            <View style={{ gap: 12 }}>
+            <SectionHeading eyebrow="Coaching hub" title="Book a coach" />
+            <View style={{ gap: 10 }}>
               {coaches.map((coach) => (
-                <CoachCard key={coach.id} coach={coach} />
+                <View
+                  key={coach.id}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: 14,
+                    borderRadius: 12,
+                    backgroundColor: 'rgba(255,255,255,0.55)',
+                  }}>
+                  <AvatarBadge initials={coach.initials} size={44} showOnline />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <AppText variant="bodyStrong">{coach.name}</AppText>
+                    <AppText variant="caption" tone="muted">{coach.specialty}</AppText>
+                    <AppText variant="caption" tone="accent">{coach.price}</AppText>
+                  </View>
+                  <View style={{ gap: 6, alignItems: 'flex-end' }}>
+                    <AppText variant="caption" tone="muted">{coach.nextSlot}</AppText>
+                    <ActionButton label="Book" tone="primary" compact />
+                  </View>
+                </View>
               ))}
             </View>
           </SurfaceCard>
         </Reveal>
 
-        <Reveal delay={110} style={{ flex: 1 }}>
+        <Reveal delay={100} style={{ flex: 1 }}>
           <SurfaceCard>
-            <SectionHeading
-              eyebrow="Player reviews"
-              title="Reliability & sportsmanship"
-              subtitle="Ratings that reward the things that make community games work."
-            />
-            <View style={{ gap: 12 }}>
+            <SectionHeading eyebrow="Reviews" title="Player reputation" />
+            <View style={{ gap: 10 }}>
               {reviewCards.map((review) => (
-                <ReviewCard key={review.id} review={review} />
+                <View
+                  key={review.id}
+                  style={{
+                    padding: 14,
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: theme.border,
+                    backgroundColor: theme.surfaceRaised,
+                    gap: 8,
+                  }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                      <AvatarBadge initials={review.author.slice(0, 2).toUpperCase()} size={32} />
+                      <AppText variant="bodyStrong">{review.author}</AppText>
+                    </View>
+                    <AppText
+                      variant="caption"
+                      style={{ color: theme.gold, fontWeight: '600' }}>
+                      {'★'.repeat(Math.round(parseFloat(review.rating)))} {review.rating}
+                    </AppText>
+                  </View>
+                  <AppText variant="caption" tone="muted">{review.body}</AppText>
+                </View>
               ))}
             </View>
           </SurfaceCard>
         </Reveal>
       </View>
 
-      {/* Gear Marketplace */}
-      <Reveal delay={140}>
-        <SurfaceCard tone="warm">
+      {/* Gear marketplace */}
+      <Reveal delay={120}>
+        <SurfaceCard>
           <SectionHeading
             eyebrow="Gear marketplace"
             title="Buy and sell within your community"
-            subtitle="Trusted sellers you already know from the court."
-            aside={<Pill label="12 listings" tone="neutral" />}
+            subtitle="Trusted sellers from your court network."
+            aside={<Pill label="12 listings" tone="default" />}
           />
-          <View
-            style={{
-              flexDirection: width >= 640 ? 'row' : 'column',
-              gap: 12,
-              flexWrap: 'wrap',
-            }}>
+          <View style={{ flexDirection: width >= 600 ? 'row' : 'column', gap: 10 }}>
             {gearListings.map((listing) => (
-              <GearCard key={listing.id} listing={listing} />
+              <View
+                key={listing.id}
+                style={{
+                  flex: 1,
+                  borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: theme.border,
+                  backgroundColor: theme.surfaceRaised,
+                  padding: 14,
+                  gap: 8,
+                }}>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <Pill label={listing.condition} tone="default" />
+                  <Pill label={listing.price} tone="solid" />
+                </View>
+                <AppText variant="bodyStrong">{listing.title}</AppText>
+                <AppText variant="caption" tone="muted">
+                  {listing.seller} · {listing.zone}
+                </AppText>
+                <ActionButton label="View listing" tone="ghost" compact />
+              </View>
             ))}
           </View>
-          <ActionButton label="Post your gear" tone="primary" />
+          <ActionButton label="Post your gear" tone="secondary" fullWidth />
         </SurfaceCard>
       </Reveal>
 
       {/* Expat onboarding */}
-      <Reveal delay={160}>
-        <View
-          style={{
-            borderRadius: 20,
-            borderCurve: 'continuous',
-            overflow: 'hidden',
-            borderWidth: 1,
-            borderColor: theme.stroke,
-            backgroundColor: theme.panel,
-            padding: 18,
-            gap: 14,
-          }}>
-          <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+      <Reveal delay={140}>
+        <SurfaceCard tone="warm">
+          <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
             <View
               style={{
                 width: 52,
                 height: 52,
                 borderRadius: 14,
-                backgroundColor: theme.goldLight,
+                backgroundColor: 'rgba(255,255,255,0.40)',
                 borderWidth: 1,
-                borderColor: theme.stroke,
+                borderColor: 'rgba(255,255,255,0.50)',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
-              <AppText style={{ fontSize: 26 }}>🌍</AppText>
+              <AppText tone="warm" style={{ fontSize: 26, lineHeight: 30 }}>
+                ✈
+              </AppText>
             </View>
-            <View style={{ flex: 1, gap: 3 }}>
+            <View style={{ flex: 1, gap: 4 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <AppText variant="title">New to Dubai?</AppText>
-                <Pill label="Expat flow" tone="gold" />
+                <Pill label="Expat flow" tone="warm" />
               </View>
-              <AppText tone="muted" variant="caption">
-                Find players near your area in under 2 minutes. Choose sport, level, and neighborhood — we handle the rest.
+              <AppText variant="caption" tone="muted">
+                Find players near you in under 2 minutes. Sport, level, neighborhood — we handle the rest.
               </AppText>
             </View>
           </View>
-          <ActionButton label="Start expat onboarding" tone="primary" />
-        </View>
+          <ActionButton label="Start expat onboarding" tone="primary" fullWidth />
+        </SurfaceCard>
       </Reveal>
     </ScreenShell>
-  );
-}
-
-function SpaceCard({
-  space,
-  screenWidth,
-}: {
-  space: (typeof spaces)[number];
-  screenWidth: number;
-}) {
-  const theme = useSportmateTheme();
-
-  return (
-    <View
-      style={{
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: theme.stroke,
-        backgroundColor: theme.canvasRaised,
-        padding: 14,
-        gap: 8,
-      }}>
-      <View
-        style={{
-          flexDirection: screenWidth >= 580 ? 'row' : 'column',
-          justifyContent: 'space-between',
-          gap: 8,
-          alignItems: screenWidth >= 580 ? 'center' : 'stretch',
-        }}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <AppText variant="bodyStrong">{space.name}</AppText>
-          <AppText tone="muted" variant="caption">
-            {space.members} members · {space.activity}
-          </AppText>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Pill label="Private" tone="neutral" />
-          <ActionButton label="Open" tone="secondary" compact />
-        </View>
-      </View>
-      <AppText variant="caption" tone="muted">{space.note}</AppText>
-    </View>
-  );
-}
-
-function CoachCard({ coach }: { coach: (typeof coaches)[number] }) {
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        gap: 12,
-        alignItems: 'flex-start',
-        padding: 14,
-        borderRadius: 14,
-        backgroundColor: 'rgba(255,255,255,0.46)',
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.70)',
-      }}>
-      <AvatarBadge initials={coach.initials} tone="accent" showOnline />
-      <View style={{ flex: 1, gap: 4 }}>
-        <AppText variant="bodyStrong">{coach.name}</AppText>
-        <AppText tone="muted" variant="caption">
-          {coach.specialty}
-        </AppText>
-        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <AppText variant="bodyStrong" tone="accent">
-            {coach.price}
-          </AppText>
-          <AppText tone="muted" variant="caption">
-            Next: {coach.nextSlot}
-          </AppText>
-        </View>
-        <ActionButton label="Book session" tone="primary" compact />
-      </View>
-    </View>
-  );
-}
-
-function ReviewCard({ review }: { review: (typeof reviewCards)[number] }) {
-  const theme = useSportmateTheme();
-  const stars = parseFloat(review.rating);
-
-  return (
-    <View
-      style={{
-        padding: 14,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: theme.stroke,
-        backgroundColor: theme.canvasRaised,
-        gap: 8,
-      }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <AvatarBadge initials={review.author.slice(0, 2).toUpperCase()} size={32} tone="neutral" />
-          <AppText variant="bodyStrong">{review.author}</AppText>
-        </View>
-        <AppText variant="label" tone="gold" style={{ letterSpacing: 0.5 }}>
-          {'★'.repeat(Math.round(stars))} {review.rating}
-        </AppText>
-      </View>
-      <AppText variant="caption" tone="muted">{review.body}</AppText>
-    </View>
-  );
-}
-
-function GearCard({ listing }: { listing: (typeof gearListings)[number] }) {
-  const theme = useSportmateTheme();
-
-  return (
-    <View
-      style={{
-        flex: 1,
-        minWidth: 200,
-        padding: 14,
-        borderRadius: 14,
-        backgroundColor: 'rgba(255,255,255,0.44)',
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.60)',
-        gap: 8,
-      }}>
-      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        <Pill label={listing.condition} tone="neutral" />
-        <Pill label={listing.price} tone="solid" />
-      </View>
-      <AppText variant="bodyStrong">{listing.title}</AppText>
-      <AppText tone="muted" variant="caption">
-        {listing.seller} · {listing.zone}
-      </AppText>
-      <ActionButton label="View listing" tone="ghost" compact />
-    </View>
   );
 }
