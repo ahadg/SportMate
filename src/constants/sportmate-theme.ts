@@ -1,5 +1,5 @@
 import { Fonts } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useThemeMode } from '@/context/theme-context';
 
 export const SportmateSpacing = {
   xs: 4,
@@ -49,7 +49,47 @@ export const ActionTileGradients = {
   gear:   { web: 'linear-gradient(135deg, #FFBB00 0%, #FF7A2F 100%)', solid: '#FFBB00', text: '#0C0A1E' },
 } as const;
 
-// ─── "Dubai Night Court" — always-dark single theme ──────────────────────────
+// ─── "Dubai Day Court" — light theme ─────────────────────────────────────────
+// iOS-standard gray canvas so pure-white cards visually pop.
+// Neutral zinc grays for text — no purple tint bleeding into UI copy.
+// Multi-layer shadows instead of borders for genuine depth.
+const DayCourt = {
+  canvas:        '#F2F2F7',   // iOS system grouped background
+  surface:       '#FFFFFF',   // pure white cards — pops against canvas
+  surfaceRaised: '#E9E9EF',   // second-level surface (filter chips, inputs)
+  surfaceSunken: '#DDDDE3',   // inset / pressed
+
+  border:        'rgba(0,0,0,0.07)',   // neutral — no purple bleed
+  borderStrong:  'rgba(0,0,0,0.14)',
+
+  ink:    '#09090B',   // zinc-950 — true near-black
+  muted:  '#52525B',   // zinc-600
+  faint:  '#A1A1AA',   // zinc-400
+
+  accent:        '#7C3AED',   // violet-600 — bright on white
+  accentStrong:  '#6D28D9',
+  accentSurface: 'rgba(124,58,237,0.09)',
+  accentOnDark:  '#FFFFFF',
+
+  urgent:        '#DC2626',   // red-600
+  urgentSurface: 'rgba(220,38,38,0.09)',
+  warm:          '#EA580C',   // orange-600
+  warmSurface:   'rgba(234,88,12,0.09)',
+  gold:          '#B45309',   // amber-700 — rich on white
+  goldSurface:   'rgba(180,83,9,0.09)',
+  online:        '#16A34A',   // green-600
+  cyan:          '#0284C7',   // sky-600
+  cyanSurface:   'rgba(2,132,199,0.09)',
+
+  tabBar: 'rgba(255,255,255,0.96)',
+
+  shadow:       '0 1px 2px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.08)',
+  shadowStrong: '0 4px 8px rgba(0,0,0,0.06), 0 12px 40px rgba(0,0,0,0.14)',
+  glow:         '0 0 24px rgba(124,58,237,0.20)',
+  glowStrong:   '0 0 40px rgba(124,58,237,0.30)',
+} as const;
+
+// ─── "Dubai Night Court" — dark theme ────────────────────────────────────────
 // Deep midnight indigo replaces near-black. Has warmth, depth, and soul.
 // Inspired by: Linear, Arc Browser, premium Dubai venue interiors, Hinge.
 const MidnightCourt = {
@@ -93,12 +133,13 @@ const MidnightCourt = {
 } as const;
 
 export const SportmateTheme = {
-  light: MidnightCourt,
-  dark:  MidnightCourt,
+  day:   DayCourt,
+  night: MidnightCourt,
 } as const;
 
-export type SportmatePalette = typeof MidnightCourt;
+export type SportmatePalette = (typeof SportmateTheme)[keyof typeof SportmateTheme];
 
 export function useSportmateTheme(): SportmatePalette {
-  return MidnightCourt;
+  const { mode } = useThemeMode();
+  return mode === 'night' ? MidnightCourt : DayCourt;
 }

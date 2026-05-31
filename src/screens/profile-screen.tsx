@@ -1,5 +1,6 @@
 import { Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
+import { ActionButton } from '@/components/sportmate/action-button';
 import { AvatarBadge } from '@/components/sportmate/avatar-badge';
 import { AppText } from '@/components/sportmate/app-text';
 import { Pill } from '@/components/sportmate/pill';
@@ -7,12 +8,8 @@ import { Reveal } from '@/components/sportmate/reveal';
 import { ScreenShell } from '@/components/sportmate/screen-shell';
 import { SportBadge } from '@/components/sportmate/sport-badge';
 import { HeroGradient, useSportmateTheme } from '@/constants/sportmate-theme';
-import {
-  currentUser,
-  performanceStats,
-  profileAvailability,
-  reviewCards,
-} from '@/data/mock-data';
+import { useAuthStore } from '@/store/auth-store';
+import { useSportmateStore } from '@/store/sportmate-store';
 
 const heroStyle: object = Platform.select({
   web: { backgroundImage: HeroGradient.web },
@@ -40,8 +37,18 @@ const ALL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export function ProfileScreen() {
   const theme = useSportmateTheme();
+  const authUser = useAuthStore((state) => state.user);
+  const signOut = useAuthStore((state) => state.signOut);
+  const currentUser = useSportmateStore((state) => state.currentUser);
+  const performanceStats = useSportmateStore((state) => state.performanceStats);
+  const profileAvailability = useSportmateStore((state) => state.profileAvailability);
+  const reviewCards = useSportmateStore((state) => state.reviewCards);
   const { width } = useWindowDimensions();
   const edgePad = width >= 1024 ? 32 : width >= 768 ? 24 : 16;
+
+  if (!currentUser) {
+    return null;
+  }
 
   return (
     <ScreenShell>
@@ -361,6 +368,36 @@ export function ProfileScreen() {
               </AppText>
             </View>
           </Pressable>
+        </View>
+      </Reveal>
+
+      <Reveal delay={195}>
+        <View
+          style={{
+            borderRadius: 20,
+            padding: 18,
+            gap: 14,
+            borderWidth: 1,
+            borderColor: theme.border,
+            backgroundColor: theme.surface,
+            boxShadow: theme.shadow,
+          }}>
+          <View style={{ gap: 4 }}>
+            <AppText style={{ fontSize: 20, fontWeight: '800', color: theme.ink, letterSpacing: -0.3 }}>
+              Account
+            </AppText>
+            <AppText style={{ fontSize: 13, color: theme.muted, lineHeight: 19 }}>
+              Signed in as {authUser?.email ?? 'your SportMate account'}.
+            </AppText>
+          </View>
+          <ActionButton
+            fullWidth
+            label="Sign Out"
+            onPress={() => {
+              signOut().catch(() => {});
+            }}
+            tone="ghost"
+          />
         </View>
       </Reveal>
 

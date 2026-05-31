@@ -13,7 +13,7 @@ import {
   SportColors,
   useSportmateTheme,
 } from '@/constants/sportmate-theme';
-import { coaches, featuredCourts, players, tournaments } from '@/data/mock-data';
+import { useSportmateStore } from '@/store/sportmate-store';
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 const isWeb = typeof (globalThis as any).document !== 'undefined';
@@ -45,6 +45,10 @@ const QUICK_ACTIONS = [
 // ─── screen ───────────────────────────────────────────────────────────────────
 export function HomeScreen() {
   const theme = useSportmateTheme();
+  const coaches = useSportmateStore((state) => state.coaches);
+  const featuredCourts = useSportmateStore((state) => state.featuredCourts);
+  const players = useSportmateStore((state) => state.players);
+  const tournaments = useSportmateStore((state) => state.tournaments);
   const { width } = useWindowDimensions();
   const pad = width >= 1024 ? 32 : width >= 768 ? 24 : 16;
 

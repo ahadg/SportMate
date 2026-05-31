@@ -9,7 +9,7 @@ import { Reveal } from '@/components/sportmate/reveal';
 import { ScreenShell } from '@/components/sportmate/screen-shell';
 import { SportBadge } from '@/components/sportmate/sport-badge';
 import { CourtGradients, useSportmateTheme } from '@/constants/sportmate-theme';
-import { featuredCourts, players, tournaments } from '@/data/mock-data';
+import { useSportmateStore } from '@/store/sportmate-store';
 
 const gradientStyle = (i: number): object =>
   Platform.select({
@@ -36,6 +36,9 @@ const VENUE_FEATURES = [
 
 export function CourtsScreen() {
   const theme = useSportmateTheme();
+  const featuredCourts = useSportmateStore((state) => state.featuredCourts);
+  const players = useSportmateStore((state) => state.players);
+  const tournaments = useSportmateStore((state) => state.tournaments);
   const { width } = useWindowDimensions();
   const edgePad = width >= 1024 ? 32 : width >= 768 ? 24 : 16;
   const twoCol = width >= 900;

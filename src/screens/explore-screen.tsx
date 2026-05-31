@@ -9,9 +9,10 @@ import { Reveal } from '@/components/sportmate/reveal';
 import { ScreenShell } from '@/components/sportmate/screen-shell';
 import { SportBadge } from '@/components/sportmate/sport-badge';
 import { CourtGradients, SportColors, useSportmateTheme } from '@/constants/sportmate-theme';
+import { useSportmateStore } from '@/store/sportmate-store';
+import type { PlayerCard, SportLabel } from '@/types/sportmate';
 
 const isWeb = typeof (globalThis as any).document !== 'undefined';
-import { players, radiusChoices, sportLabels } from '@/data/mock-data';
 
 // Sport-specific gradient tops for profile cards (deeper/richer tones)
 const SPORT_BANNER: Record<string, { web: string; solid: string }> = {
@@ -27,10 +28,13 @@ const bannerStyle = (sport: string): object => {
 
 export function ExploreScreen() {
   const theme = useSportmateTheme();
+  const players = useSportmateStore((state) => state.players);
+  const radiusChoices = useSportmateStore((state) => state.radiusChoices);
+  const sportLabels = useSportmateStore((state) => state.sportLabels);
   const { width } = useWindowDimensions();
   const edgePad = width >= 1024 ? 32 : width >= 768 ? 24 : 16;
-  const [radiusKm, setRadiusKm] = useState<(typeof radiusChoices)[number]>(50);
-  const [sportFilter, setSportFilter] = useState<'All' | (typeof sportLabels)[number]>('All');
+  const [radiusKm, setRadiusKm] = useState<number>(50);
+  const [sportFilter, setSportFilter] = useState<'All' | SportLabel>('All');
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
 
@@ -158,7 +162,7 @@ export function ExploreScreen() {
   );
 }
 
-function PlayerProfileCard({ player }: { player: (typeof players)[number] }) {
+function PlayerProfileCard({ player }: { player: PlayerCard }) {
   const theme = useSportmateTheme();
   const sportColor = SportColors[player.sport]?.pill ?? theme.accent;
   const isOnline = player.arrivalStatus.includes('now') ||
@@ -225,7 +229,7 @@ function PlayerProfileCard({ player }: { player: (typeof players)[number] }) {
   );
 }
 
-function PlayerListCard({ player }: { player: (typeof players)[number] }) {
+function PlayerListCard({ player }: { player: PlayerCard }) {
   const theme = useSportmateTheme();
   const sportColor = SportColors[player.sport]?.pill ?? theme.accent;
   const isOnline = player.arrivalStatus.includes('now') ||

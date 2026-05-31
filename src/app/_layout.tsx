@@ -1,15 +1,25 @@
 import { StatusBar } from 'expo-status-bar';
 
 import AppTabs from '@/components/app-tabs';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { AppBootstrap } from '@/components/sportmate/app-bootstrap';
+import { ThemeProvider, useThemeMode } from '@/context/theme-context';
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
+function Layout() {
+  const { mode } = useThemeMode();
   return (
     <>
-      <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-      <AppTabs />
+      <StatusBar style={mode === 'night' ? 'light' : 'dark'} />
+      <AppBootstrap>
+        <AppTabs />
+      </AppBootstrap>
     </>
+  );
+}
+
+export default function TabLayout() {
+  return (
+    <ThemeProvider>
+      <Layout />
+    </ThemeProvider>
   );
 }

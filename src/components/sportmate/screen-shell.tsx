@@ -7,24 +7,34 @@ import {
   SportmateSpacing,
   useSportmateTheme,
 } from '@/constants/sportmate-theme';
+import { useThemeMode } from '@/context/theme-context';
 import { AppText } from '@/components/sportmate/app-text';
 import { AvatarBadge } from '@/components/sportmate/avatar-badge';
-import { currentUser } from '@/data/mock-data';
+import { useSportmateStore } from '@/store/sportmate-store';
 
-function getGreeting(): string {
+const isWeb = Platform.OS === 'web';
+
+function getGreetingParts(): { eyebrow: string; emoji: string } {
   const h = new Date().getHours();
-  if (h < 5)  return 'Up late?';
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  if (h < 21) return 'Good evening';
-  return 'Night session?';
+  if (h < 5)  return { eyebrow: 'Up late',       emoji: '🌙' };
+  if (h < 12) return { eyebrow: 'Good morning',  emoji: '☀️' };
+  if (h < 17) return { eyebrow: 'Good afternoon',emoji: '⛅' };
+  if (h < 21) return { eyebrow: 'Good evening',  emoji: '🌆' };
+  return       { eyebrow: 'Night session',       emoji: '🌙' };
 }
 
 export function ScreenShell({ children }: { children: ReactNode }) {
   const theme = useSportmateTheme();
+  const { mode, toggle } = useThemeMode();
+  const currentUser = useSportmateStore((state) => state.currentUser);
+  const featuredCourts = useSportmateStore((state) => state.featuredCourts);
   const { width } = useWindowDimensions();
   const px = width >= 1024 ? 32 : width >= 768 ? 24 : 16;
-  const greeting = getGreeting();
+  const { eyebrow, emoji } = getGreetingParts();
+  const firstName = currentUser.name.split(' ')[0] ?? 'Player';
+  const locationLabel = currentUser.homeZone;
+  const liveCourtLabel =
+    featuredCourts.length > 0 ? `${featuredCourts.length} courts live` : 'Discovering courts';
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.canvas }}>
@@ -32,7 +42,7 @@ export function ScreenShell({ children }: { children: ReactNode }) {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           paddingHorizontal: px,
-          paddingTop: 12,
+          paddingTop: 16,
           paddingBottom: FloatingTabBarHeight + 32,
           gap: SportmateSpacing.xl,
           alignItems: 'center',
@@ -41,52 +51,85 @@ export function ScreenShell({ children }: { children: ReactNode }) {
 
           {/* ── Header ── */}
           <View style={{
-            flexDirection: 'row', alignItems: 'center',
-            justifyContent: 'space-between', paddingVertical: 6,
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            paddingTop: 4,
           }}>
-            {/* Personalised greeting */}
-            <View style={{ gap: 2 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+
+            {/* Left: eyebrow + name + location */}
+            <View style={{ flex: 1, gap: 2 }}>
+              {/* Eyebrow */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                 <AppText style={{
-                  fontSize: 20, fontWeight: '900', color: theme.ink,
-                  letterSpacing: -0.5, lineHeight: 24,
+                  fontSize: 11, fontWeight: '700', color: theme.muted,
+                  letterSpacing: 1.4, textTransform: 'uppercase',
                 }}>
-                  {greeting}, {currentUser.name.split(' ')[0]}
+                  {eyebrow}
                 </AppText>
-                <AppText style={{ fontSize: 18 }}>
-                  {greeting.startsWith('Good morning') ? '☀️'
-                  : greeting.startsWith('Good afternoon') ? '⛅'
-                  : greeting === 'Up late?' || greeting === 'Night session?' ? '🌙'
-                  : '🌆'}
-                </AppText>
+                <AppText style={{ fontSize: 14 }}>{emoji}</AppText>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.online }} />
+
+              {/* Name — large & bold */}
+              <AppText style={{
+                fontSize: 30, fontWeight: '900', color: theme.ink,
+                letterSpacing: -0.9, lineHeight: 34,
+              }}>
+                {firstName}
+              </AppText>
+
+              {/* Location pill */}
+              <View style={{
+                flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2,
+              }}>
+                <View style={{
+                  width: 7, height: 7, borderRadius: 3.5,
+                  backgroundColor: theme.online,
+                  ...(isWeb ? { boxShadow: `0 0 6px ${theme.online}80` } : {}),
+                }} />
                 <AppText style={{ fontSize: 12, color: theme.muted, fontWeight: '600' }}>
-                  📍 Dubai Marina · 4 courts open
+                  {locationLabel} · {liveCourtLabel}
                 </AppText>
               </View>
             </View>
 
-            {/* Right: bell + avatar */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+            {/* Right: icon buttons */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 2 }}>
+
+              {/* Theme toggle */}
+              <Pressable onPress={toggle} style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}>
                 <View style={{
-                  width: 40, height: 40, borderRadius: 13,
-                  backgroundColor: theme.surfaceRaised,
+                  width: 38, height: 38, borderRadius: 12,
+                  backgroundColor: theme.surface,
                   borderWidth: 1, borderColor: theme.border,
                   alignItems: 'center', justifyContent: 'center',
+                  ...(isWeb ? { boxShadow: theme.shadow } : {}),
                 }}>
-                  <AppText style={{ fontSize: 17 }}>🔔</AppText>
+                  <AppText style={{ fontSize: 16 }}>{mode === 'night' ? '☀️' : '🌙'}</AppText>
+                </View>
+              </Pressable>
+
+              {/* Notification bell */}
+              <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}>
+                <View style={{
+                  width: 38, height: 38, borderRadius: 12,
+                  backgroundColor: theme.surface,
+                  borderWidth: 1, borderColor: theme.border,
+                  alignItems: 'center', justifyContent: 'center',
+                  ...(isWeb ? { boxShadow: theme.shadow } : {}),
+                }}>
+                  <AppText style={{ fontSize: 16 }}>🔔</AppText>
                   <View style={{
-                    position: 'absolute', top: 5, right: 5,
-                    width: 9, height: 9, borderRadius: 5,
+                    position: 'absolute', top: 7, right: 7,
+                    width: 8, height: 8, borderRadius: 4,
                     backgroundColor: theme.urgent,
                     borderWidth: 1.5, borderColor: theme.canvas,
                   }} />
                 </View>
               </Pressable>
-              <AvatarBadge initials={currentUser.initials} size={40} showOnline />
+
+              {/* Avatar */}
+              <AvatarBadge initials={currentUser.initials} size={38} showOnline />
             </View>
           </View>
 

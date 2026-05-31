@@ -6,7 +6,7 @@ import { Pill } from '@/components/sportmate/pill';
 import { Reveal } from '@/components/sportmate/reveal';
 import { ScreenShell } from '@/components/sportmate/screen-shell';
 import { useSportmateTheme } from '@/constants/sportmate-theme';
-import { coaches, gearListings, reviewCards, spaces } from '@/data/mock-data';
+import { useSportmateStore } from '@/store/sportmate-store';
 
 // Distinct color per group — vibrant, differentiated
 const GROUP_PALETTE = [
@@ -25,6 +25,10 @@ function getGearIcon(title: string) {
 
 export function CommunityScreen() {
   const theme = useSportmateTheme();
+  const coaches = useSportmateStore((state) => state.coaches);
+  const gearListings = useSportmateStore((state) => state.gearListings);
+  const reviewCards = useSportmateStore((state) => state.reviewCards);
+  const spaces = useSportmateStore((state) => state.spaces);
   const { width } = useWindowDimensions();
   const edgePad = width >= 1024 ? 32 : width >= 768 ? 24 : 16;
 
