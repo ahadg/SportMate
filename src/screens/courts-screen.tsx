@@ -9,6 +9,7 @@ import { Reveal } from '@/components/sportmate/reveal';
 import { ScreenShell } from '@/components/sportmate/screen-shell';
 import { SportBadge } from '@/components/sportmate/sport-badge';
 import { CourtGradients, useSportmateTheme } from '@/constants/sportmate-theme';
+import { isPlayerLive } from '@/lib/sportmate-selectors';
 import { useSportmateStore } from '@/store/sportmate-store';
 
 const gradientStyle = (i: number): object =>
@@ -240,7 +241,7 @@ export function CourtsScreen() {
                     }} />
                     <View style={{ padding: 22, gap: 14 }}>
                       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-                        <SportBadge sport={event.sport as 'Padel' | 'Tennis'} small />
+                        <SportBadge sport={event.sport} small />
                         <View style={{
                           backgroundColor: theme.gold, borderRadius: 8,
                           paddingHorizontal: 8, paddingVertical: 3,
@@ -301,8 +302,7 @@ export function CourtsScreen() {
             borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface,
           }}>
             {players.slice(0, 3).map((p, i) => {
-              const onsite = p.arrivalStatus.includes('Reached') ||
-                p.arrivalStatus.includes('now') || p.arrivalStatus.includes('Warm-up');
+              const onsite = isPlayerLive(p);
               return (
                 <View key={p.id} style={{
                   flexDirection: 'row', alignItems: 'center', gap: 14,

@@ -1,14 +1,19 @@
 export const defaultSportLabels = ['Padel', 'Pickle', 'Tennis'] as const;
 export const defaultRadiusChoices = [50, 100] as const;
+export const playerPresenceStates = ['arrived', 'playing', 'traveling', 'standby'] as const;
+export const homeActionKeys = ['court', 'match', 'coach', 'gear'] as const;
 
 export type SportLabel = (typeof defaultSportLabels)[number];
 export type RadiusChoice = (typeof defaultRadiusChoices)[number];
+export type PlayerPresenceState = (typeof playerPresenceStates)[number];
+export type HomeActionKey = (typeof homeActionKeys)[number];
 
 export type PlayerCard = {
   id: string;
   initials: string;
   name: string;
   sport: SportLabel;
+  presenceState: PlayerPresenceState;
   level: string;
   distanceKm: number;
   rating: number;
@@ -28,6 +33,7 @@ export type CourtCard = {
   id: string;
   name: string;
   area: string;
+  openSlotsCount: number;
   openSlots: string;
   price: string;
   markerX: number;
@@ -88,6 +94,49 @@ export type ProfileAvailabilitySlot = {
   window: string;
 };
 
+export type MatchParticipant = {
+  id: string;
+  initials: string;
+  name: string;
+  presenceState: PlayerPresenceState;
+};
+
+export type MatchHost = MatchParticipant & {
+  rating: number;
+};
+
+export type MatchCard = {
+  id: string;
+  title: string;
+  sport: SportLabel;
+  venueName: string;
+  area: string;
+  courtLabel: string;
+  startLabel: string;
+  skillLabel: string;
+  pricePerPlayer: string;
+  confirmedPlayers: number;
+  totalPlayers: number;
+  statusLabel: string;
+  isFeatured: boolean;
+  isLive: boolean;
+  host: MatchHost;
+  participants: MatchParticipant[];
+};
+
+export type HomeQuickAction = {
+  key: HomeActionKey;
+  subtitle: string;
+};
+
+export type SportmateHomeData = {
+  activePlayers: PlayerCard[];
+  featuredBooking: MatchCard | null;
+  liveMatchCount: number;
+  openMatches: MatchCard[];
+  quickActions: HomeQuickAction[];
+};
+
 export type CurrentUserProfile = {
   initials: string;
   name: string;
@@ -113,6 +162,7 @@ export type SportmateAppData = {
   performanceStats: PerformanceStat[];
   profileAvailability: ProfileAvailabilitySlot[];
   currentUser: CurrentUserProfile;
+  home: SportmateHomeData;
 };
 
 export const emptySportmateData: SportmateAppData = {
@@ -137,5 +187,12 @@ export const emptySportmateData: SportmateAppData = {
     autoNotify: 'Not configured yet',
     usualCourts: [],
     bio: 'Your SportMate profile will appear here once the API is connected.',
+  },
+  home: {
+    activePlayers: [],
+    featuredBooking: null,
+    liveMatchCount: 0,
+    openMatches: [],
+    quickActions: [],
   },
 };

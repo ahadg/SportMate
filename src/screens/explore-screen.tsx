@@ -9,6 +9,7 @@ import { Reveal } from '@/components/sportmate/reveal';
 import { ScreenShell } from '@/components/sportmate/screen-shell';
 import { SportBadge } from '@/components/sportmate/sport-badge';
 import { CourtGradients, SportColors, useSportmateTheme } from '@/constants/sportmate-theme';
+import { isPlayerLive, toRadarMarkerState } from '@/lib/sportmate-selectors';
 import { useSportmateStore } from '@/store/sportmate-store';
 import type { PlayerCard, SportLabel } from '@/types/sportmate';
 
@@ -49,7 +50,7 @@ export function ExploreScreen() {
 
   const markers: RadarMarker[] = visiblePlayers.slice(0, 4).map((p) => ({
     id: p.id, x: p.markerX, y: p.markerY, label: p.name, meta: p.arrivalStatus,
-    state: p.arrivalStatus.includes('Reached') ? 'arrived' : p.isNew ? 'new' : 'moving',
+    state: toRadarMarkerState(p),
   }));
 
   return (
@@ -165,8 +166,7 @@ export function ExploreScreen() {
 function PlayerProfileCard({ player }: { player: PlayerCard }) {
   const theme = useSportmateTheme();
   const sportColor = SportColors[player.sport]?.pill ?? theme.accent;
-  const isOnline = player.arrivalStatus.includes('now') ||
-    player.arrivalStatus.includes('Reached') || player.arrivalStatus.includes('Warm-up');
+  const isOnline = isPlayerLive(player);
 
   return (
     <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1 })}>
@@ -232,8 +232,7 @@ function PlayerProfileCard({ player }: { player: PlayerCard }) {
 function PlayerListCard({ player }: { player: PlayerCard }) {
   const theme = useSportmateTheme();
   const sportColor = SportColors[player.sport]?.pill ?? theme.accent;
-  const isOnline = player.arrivalStatus.includes('now') ||
-    player.arrivalStatus.includes('Reached') || player.arrivalStatus.includes('Warm-up');
+  const isOnline = isPlayerLive(player);
 
   return (
     <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}>

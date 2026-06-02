@@ -33,8 +33,9 @@ export function ScreenShell({ children }: { children: ReactNode }) {
   const { eyebrow, emoji } = getGreetingParts();
   const firstName = currentUser.name.split(' ')[0] ?? 'Player';
   const locationLabel = currentUser.homeZone;
+  const openCourtCount = featuredCourts.filter((court) => court.openSlotsCount > 0).length;
   const liveCourtLabel =
-    featuredCourts.length > 0 ? `${featuredCourts.length} courts live` : 'Discovering courts';
+    openCourtCount > 0 ? `${openCourtCount} courts live` : 'Discovering courts';
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.canvas }}>
